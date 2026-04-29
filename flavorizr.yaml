@@ -1,0 +1,36 @@
+app:
+  android:
+    flavorDimensions: "flavor-type"
+
+flavors:
+  development:
+    app:
+      name: "[DEV] Starterkit"
+    android:
+      applicationId: "com.starterkit.app.dev"
+      icon: "assets/images/logo-dev.png"
+    ios:
+      bundleId: "com.starterkit.app.dev"
+      icon: "assets/images/logo-dev.png"
+
+  staging:
+    app:
+      name: "[STAGING] Starterkit"
+    android:
+      applicationId: "com.starterkit.app.staging"
+      icon: "assets/images/logo-staging.png"
+    ios:
+      bundleId: "com.starterkit.app.staging"
+      icon: "assets/images/logo-staging.png"
+
+  production:
+    app:
+      name: "Starterkit"
+    android:
+      applicationId: "com.starterkit.app"
+      icon: "assets/images/logo.png"
+    ios:
+      bundleId: "com.starterkit.app"
+      icon: "assets/images/logo.png"
+
+ide: idea

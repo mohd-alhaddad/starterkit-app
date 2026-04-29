@@ -1,0 +1,27 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Flutter: Development",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_development.dart",
+      "flutterMode": "debug",
+      "args": [
+        "--flavor",
+        "development"
+      ]
+    },
+    {
+      "name": "Flutter: Production",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_production.dart",
+      "flutterMode": "debug",
+      "args": [
+        "--flavor",
+        "production",
+      ]
+    },
+  ]
+}

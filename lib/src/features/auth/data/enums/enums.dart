@@ -1,0 +1,2 @@
+
+enum CheckType { checkIn, checkOut }
