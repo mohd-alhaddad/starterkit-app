@@ -50,7 +50,7 @@ class App extends ConsumerWidget {
         theme: theme.themeData,
         localizationsDelegates: context.localizationDelegates,
         supportedLocales: context.supportedLocales,
-        themeMode: ThemeMode.dark,
+        themeMode: ThemeMode.light,
       ),
     );
   }

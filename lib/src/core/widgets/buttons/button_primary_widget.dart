@@ -60,7 +60,7 @@ class _ButtonPrimaryWidgetState extends State<ButtonPrimaryWidget> {
     return ButtonBaseWidget(
       disable: true == widget.disable || isLoading,
       minWidth: double.infinity,
-      height: widget.height ?? 48,
+      height: widget.height ?? 48.h,
       shape: RoundedRectangleBorder(
         borderRadius:
             widget.borderRadius ?? BorderRadius.all(context.corners.full),

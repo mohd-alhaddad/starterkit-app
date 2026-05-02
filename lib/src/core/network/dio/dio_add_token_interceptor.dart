@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:starterkit/env/env.dart';
 import 'package:starterkit/src/core/network/dio/api_keys.dart';
 import 'package:starterkit/src/features/auth/data/sources/auth_api.dart';
@@ -21,15 +22,22 @@ class AuthTokenInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    // Add token only if request is not explicitly overriding the Authorization header
     if (!options.headers.containsKey(ApiKeys.authorization)) {
       final token = _getAccessToken();
       if (token != null && token.isNotEmpty) {
         options.headers[ApiKeys.authorization] = '${ApiKeys.bearer} $token';
       }
     }
-
+    options.headers[ApiKeys.acceptLanguage] = _currentLanguage();
     return handler.next(options);
+  }
+
+  String _currentLanguage() {
+    try {
+      return Intl.getCurrentLocale().split('_').first;
+    } catch (_) {
+      return 'ar';
+    }
   }
 
   @override
@@ -37,29 +45,27 @@ class AuthTokenInterceptor extends Interceptor {
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
-    // Only handle 401 Unauthorized errors
     if (err.response?.statusCode != 401) {
       return handler.next(err);
     }
 
-    // Don't intercept 401 on the refresh token endpoint itself to avoid infinite loops
-    if (err.requestOptions.path.contains('EmployeeApi/Getnewtoken')) {
+    if (err.requestOptions.path.contains('refresh') ||
+        err.requestOptions.path.contains('login')) {
       return handler.next(err);
     }
 
-    final refreshTokenRequest = _getRefreshTokenRequest();
-    if (refreshTokenRequest == null) {
-      return handler.next(err); // User not logged in or no session
+    final refreshTokenValue = _getRefreshToken();
+    if (refreshTokenValue == null || refreshTokenValue.isEmpty) {
+      return handler.next(err);
     }
 
-    // Handle concurrent refresh attempts
     if (_refreshCompleter != null) {
       final success = await _refreshCompleter!.future;
       if (success) {
         try {
           final response = await _retryRequest(err.requestOptions);
           return handler.resolve(response);
-        } catch (e) {
+        } catch (_) {
           return handler.next(err);
         }
       } else {
@@ -68,8 +74,7 @@ class AuthTokenInterceptor extends Interceptor {
     }
 
     _refreshCompleter = Completer<bool>();
-
-    final success = await _refreshToken();
+    final success = await _refreshToken(refreshTokenValue);
     _refreshCompleter!.complete(success);
     _refreshCompleter = null;
 
@@ -77,74 +82,55 @@ class AuthTokenInterceptor extends Interceptor {
       try {
         final response = await _retryRequest(err.requestOptions);
         return handler.resolve(response);
-      } catch (e) {
+      } catch (_) {
         return handler.next(err);
       }
     } else {
-      // TODOun comment
-      // Refresh failed → logout user (optional but recommended)
-      // await ref.read(sessionStateProvider.notifier).logout();
       return handler.next(err);
     }
   }
 
-  // =========================================================
-  // Helpers
-  // =========================================================
-
   String? _getAccessToken() {
     try {
-      return ref.read(sessionStateProvider)?.jwt.token;
+      return ref.read(sessionStateProvider)?.jwt.accessToken;
     } catch (_) {
       return null;
     }
   }
 
-  RefreshTokenRequest? _getRefreshTokenRequest() {
-    final employee = ref.read(sessionStateProvider)?.employee;
-    if (employee == null) {
+  String? _getRefreshToken() {
+    try {
+      return ref.read(sessionStateProvider)?.jwt.refreshToken;
+    } catch (_) {
       return null;
     }
-    return RefreshTokenRequest(
-      employeecode: employee.employeeCode ?? '',
-      activateCode: employee.activateCode ?? '',
-    );
   }
 
-  Future<bool> _refreshToken() async {
+  Future<bool> _refreshToken(String refreshToken) async {
     try {
-      final request = _getRefreshTokenRequest();
-      if (request == null) return false;
-
-      // Use a fresh Dio instance to avoid circular dependency
-      final refreshDio = Dio();
-      refreshDio.options.baseUrl = Env.BASE_URL;
-      refreshDio.options.headers = {ApiKeys.accept: ApiKeys.applicationJson};
-
+      final refreshDio = Dio()
+        ..options.baseUrl = Env.BASE_URL
+        ..options.headers = {ApiKeys.accept: ApiKeys.applicationJson};
       final authApi = AuthApi(refreshDio);
       final sessionNotifier = ref.read(sessionStateProvider.notifier);
-
-      final token = await authApi.refreshToken(request);
-      await sessionNotifier.updateToken(token);
+      final response = await authApi.refreshToken(
+        RefreshTokenRequest(refreshToken: refreshToken),
+      );
+      if (!response.success || response.data == null) return false;
+      await sessionNotifier.updateTokenFromMap(response.data! as Map<String, dynamic>);
       return true;
-    } catch (e) {
-      print('refresh error error is $e');
+    } catch (_) {
       return false;
     }
   }
 
   Future<Response<dynamic>> _retryRequest(RequestOptions options) async {
     final newToken = _getAccessToken();
-
-    // Use the same headers but update the Authorization one
     final headers = Map<String, dynamic>.from(options.headers);
     if (newToken != null) {
       headers[ApiKeys.authorization] = '${ApiKeys.bearer} $newToken';
     }
-
     final newOptions = options.copyWith(headers: headers);
-
-    // Use the injected dio instance to make the retry request
     return dio.fetch(newOptions);
   }
 }

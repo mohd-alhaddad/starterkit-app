@@ -1,14 +1,13 @@
 import 'package:json_annotation/json_annotation.dart';
-import 'package:starterkit/src/core/enums/enums.dart';
 
 part 'api_response.g.dart';
 
 @JsonSerializable(genericArgumentFactories: true)
 class ApiResponse<T> {
   const ApiResponse({
-    required this.data,
-    required this.status,
-    required this.errorMsg,
+    required this.success,
+    required this.message,
+    this.data,
   });
 
   factory ApiResponse.fromJson(
@@ -16,11 +15,11 @@ class ApiResponse<T> {
     T Function(Object?) fromJsonT,
   ) => _$ApiResponseFromJson(json, fromJsonT);
 
-  final T data;
-  final ResponseStatus status;
-  final String? errorMsg;
+  final bool success;
+  final String message;
+  final T? data;
 
-  bool get isSuccess => status == ResponseStatus.T;
+  bool get isSuccess => success;
 
   Map<String, dynamic> toJson(Object? Function(T) toJsonT) =>
       _$ApiResponseToJson(this, toJsonT);

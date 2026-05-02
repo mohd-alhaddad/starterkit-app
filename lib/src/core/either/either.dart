@@ -140,6 +140,8 @@ sealed class Either<L, R> {
 
     // Handle map responses
     if (responseData is Map<String, dynamic>) {
+      final message = responseData['message']?.toString();
+      if (message != null && message.isNotEmpty) return message;
       return responseData['errorMsg']?.toString();
     }
 
@@ -152,6 +154,8 @@ sealed class Either<L, R> {
     try {
       final decoded = jsonDecode(responseData);
       if (decoded is Map<String, dynamic>) {
+        final msg = decoded['message']?.toString();
+        if (msg != null && msg.isNotEmpty) return msg;
         return decoded['errorMsg']?.toString();
       }
       return null;

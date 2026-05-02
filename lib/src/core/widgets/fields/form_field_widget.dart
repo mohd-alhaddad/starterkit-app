@@ -24,7 +24,7 @@ class FormFieldWidget<T> extends StatelessWidget {
     return FormField<T>(
       validator: validator,
       initialValue: initialValue,
-      autovalidateMode: initialValue != null ? autovalidateMode : null,
+      autovalidateMode: autovalidateMode ?? AutovalidateMode.onUserInteraction,
       builder: builder,
     );
   }

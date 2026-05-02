@@ -33,7 +33,7 @@ final class LoginControllerProvider
   LoginController create() => LoginController();
 }
 
-String _$loginControllerHash() => r'a2ccaaadbb4011754e4883bca1344fb1fd9c9670';
+String _$loginControllerHash() => r'cd9eac0bfaa43459adf4e717006a38025229cd72';
 
 abstract class _$LoginController extends $AsyncNotifier<void> {
   FutureOr<void> build();

@@ -10,7 +10,6 @@ import 'package:starterkit/src/core/extensions/extensions.dart';
 import 'package:starterkit/src/core/widgets/widgets.dart';
 import 'package:starterkit/src/features/auth/domain/entities/requests.dart';
 import 'package:starterkit/src/features/auth/presentation/providers/login_controller.dart';
-import 'package:starterkit/src/features/auth/presentation/providers/session_state.dart';
 
 @RoutePage()
 class AuthLoginScreen extends ConsumerStatefulWidget {
@@ -22,122 +21,131 @@ class AuthLoginScreen extends ConsumerStatefulWidget {
 
 class _AuthLoginScreenState extends ConsumerState<AuthLoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _employeeCodeController = TextEditingController();
-  final _activateCodeController = TextEditingController();
+  final _identifier = TextEditingController();
+  final _password = TextEditingController();
+  bool _submitting = false;
 
   @override
   void dispose() {
-    _employeeCodeController.dispose();
-    _activateCodeController.dispose();
+    _identifier.dispose();
+    _password.dispose();
     super.dispose();
   }
 
-  Future<void> _submitPhone() async {
-    if (_formKey.currentState!.validate()) {
-      final request = LoginRequest(
-        // employeecode: '0001',
-        // activateCode: '62ZPiboTOJ',
-        employeecode: _employeeCodeController.text,
-        activateCode: _activateCodeController.text.toUpperCase(),
-      );
-      final either = await ref.read(loginControllerProvider.notifier).login(request);
-      ref.read(sessionStateProvider);
-      if (either.isRight) {
-        if (either.right.isSuccess) {
-          context.pushAndRemoveAll(const HomeRoute());
-        } else {
-          OperationInfoModal.showError(context, subTitle: either.right.errorMsg ?? either.left.errorMsg);
-        }
-      } else {
-        final statusCode = either.left.statusCode;
-        OperationInfoModal.showError(
-          context,
-          subTitle: 401 == statusCode ? LocaleKeys.invalid_employee_or_activation_code.tr() : either.left.errorMsg,
-        );
-      }
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _submitting = true);
+    final either = await ref.read(loginControllerProvider.notifier).login(
+      LoginRequest(
+        identifier: _identifier.text.trim(),
+        password: _password.text,
+      ),
+    );
+    if (!mounted) return;
+    setState(() => _submitting = false);
+    if (either.isRight) {
+      context.replaceAllX([const AppShellRoute()]);
+    } else {
+      OperationInfoModal.showError(context, subTitle: either.left.errorMsg);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(loginControllerProvider);
-    ref.watch(sessionStateProvider);
     return AppScaffold(
       backgroundWidget: const ContainerGradientBg(),
-
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Assets.images.starterkitlogo1.image(width: 112.h, height: 89.h),
-
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: context.spaces.spacing600,
-                children: [
-                  Column(
-                    spacing: context.spaces.spacing400,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+      child: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            padding: EdgeInsetsDirectional.all(16.w),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: constraints.maxHeight,
+              ),
+              child: IntrinsicHeight(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      TextWidget(
-                        LocaleKeys.login.tr(),
-                        style: context.textStyles.displayLgMedium18.copyWith(color: context.colors.grey900),
+                      SizedBox(height: 16.h),
+                      Assets.images.greenLogo.image(
+                        width: 112.h,
+                        height: 152.h,
+                        fit: BoxFit.contain,
                       ),
-                      TextWidget(
-                        LocaleKeys.login_required_data.tr(),
-                        style: context.textStyles.displayXLgBold20.copyWith(color: context.colors.grey900),
-                      ),
-                    ],
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                  TextWidget(
+                    LocaleKeys.login.tr(),
+                    style: context.textStyles.displayXLgBold20.copyWith(
+                      color: context.colors.grey900,
+                    ),
                   ),
-
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: context.spaces.spacing400,
-                    children: [
-                      TextFieldWidget(
-                        controller: _employeeCodeController,
-                        textDirection: TextDirection.ltr,
-                        textAlign: TextAlign.end,
-                        labelText: LocaleKeys.employee_number.tr(),
-                        prefixIcon: Assets.icons.user02.svg(),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return '';
-                          }
-                          return null;
-                        },
-                      ),
-
-                      TextFieldWidget(
-                        controller: _activateCodeController,
-                        textDirection: TextDirection.ltr,
-                        textAlign: TextAlign.end,
-                        labelText: LocaleKeys.activation_code.tr(),
-                        prefixIcon: Assets.icons.key01.svg(),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return '';
-                          }
-                          return null;
-                        },
-                      ),
-                    ],
+                  SizedBox(height: 8.h),
+                  TextWidget(
+                    LocaleKeys.login_subtitle.tr(),
+                    style: context.textStyles.bodyMdRegular14.copyWith(
+                      color: context.colors.grey700,
+                    ),
                   ),
-
+                  SizedBox(height: 16.h),
+                  TextFieldWidget(
+                    controller: _identifier,
+                    labelText: LocaleKeys.email_or_phone.tr(),
+                    keyboardType: TextInputType.emailAddress,
+                    prefixIcon: Icon(
+                      Icons.alternate_email_rounded,
+                      color: context.colors.grey700,
+                      size: 20.h,
+                    ),
+                    validator: (v) => (v ?? '').trim().isEmpty
+                        ? LocaleKeys.field_required.tr()
+                        : null,
+                  ),
+                  SizedBox(height: 12.h),
+                  PasswordFieldWidget(
+                    controller: _password,
+                    labelText: LocaleKeys.password.tr(),
+                    validator: (v) => (v ?? '').isEmpty
+                        ? LocaleKeys.field_required.tr()
+                        : null,
+                  ),
+                  SizedBox(height: 8.h),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: TextButton(
+                      onPressed: () =>
+                          context.pushRoute(const ForgotPasswordRoute()),
+                      child: Text(LocaleKeys.forgot_password.tr()),
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
                   ButtonPrimaryWidget(
-                    onPressed: () async {
-                      await _submitPhone();
-                    },
+                    onPressed: _submit,
+                    isLoading: _submitting,
+                    prefixIcon: Icon(
+                      Icons.login_rounded,
+                      color: context.colors.white,
+                      size: 20.h,
+                    ),
                     label: LocaleKeys.login.tr(),
+                  ),
+                  SizedBox(height: 12.h),
+                  ButtonBorderedWidget(
+                    onPressed: () =>
+                        context.pushRoute(const AuthRegisterRoute()),
+                    label: LocaleKeys.register.tr(),
                   ),
                 ],
               ),
-
-              CardLinkOpen(title: LocaleKeys.platform_link.tr(), value: 'http://starterkithr.com/'),
-            ],
+                      SizedBox(height: 16.h),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),

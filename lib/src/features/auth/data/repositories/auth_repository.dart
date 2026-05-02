@@ -5,18 +5,17 @@ import 'package:starterkit/src/core/services/device_service.dart';
 import 'package:starterkit/src/features/auth/data/local/auth_local_secure_storage.dart';
 import 'package:starterkit/src/features/auth/data/local/auth_local_storage.dart';
 import 'package:starterkit/src/features/auth/data/models/jwt.dart';
-import 'package:starterkit/src/features/auth/data/models/location_model.dart';
 import 'package:starterkit/src/features/auth/data/models/session.dart';
-import 'package:starterkit/src/features/auth/data/models/shift.dart';
 import 'package:starterkit/src/features/auth/data/models/user.dart';
 import 'package:starterkit/src/features/auth/data/sources/auth_api.dart';
 import 'package:starterkit/src/features/auth/domain/entities/requests.dart';
-import 'package:uuid/uuid.dart';
 
 abstract class AuthRepository {
-  Future<Either<Failure, ApiResponse<Session?>>> login(LoginRequest request);
+  Future<Either<Failure, Session>> login(LoginRequest request);
 
-  Future<Either<Failure, Jwt>> refreshToken(RefreshTokenRequest request);
+  Future<Either<Failure, Session>> register(RegisterRequest request);
+
+  Future<Either<Failure, Jwt>> refreshToken(String refreshToken);
 
   Future<Session?>? getLocalSession();
 
@@ -26,33 +25,74 @@ abstract class AuthRepository {
 
   Future<void> logout();
 
-  Future<Either<Failure, LocationModel>> getLocation(int locationCode);
+  Future<Either<Failure, User>> fetchMe();
 
-  Future<Either<Failure, Shift>> getShift(int shiftId);
+  Future<Either<Failure, User>> updateMe(UpdateMeRequest request);
 
-  Future<Either<Failure, User>> getEmployee(int id);
+  Future<Either<Failure, ApiResponse<dynamic>>> forgotPassword(
+    ForgotPasswordRequest request,
+  );
+
+  Future<Either<Failure, ApiResponse<dynamic>>> resetPassword(
+    ResetPasswordRequest request,
+  );
+
+  Future<bool> resendVerificationEmail(String email);
 }
 
 class AuthRepositoryImpl implements AuthRepository {
-  AuthRepositoryImpl(this._authApi, this._authLocalStorage, this._authLocalSecureStorage);
+  AuthRepositoryImpl(
+    this._authApi,
+    this._authLocalStorage,
+    this._authLocalSecureStorage,
+  );
 
   final AuthApi _authApi;
+  // ignore: unused_field
   final AuthLocalStorage _authLocalStorage;
   final AuthLocalSecureStorage _authLocalSecureStorage;
 
-  @override
-  Future<Either<Failure, ApiResponse<Session?>>> login(LoginRequest request) async {
-    final either = await Either.tryFailure(() => _authApi.login(request));
-    if (either.isRight && either.right.data != null) {
-      _authLocalSecureStorage.insertSession(either.right.data!);
-    }
-    return either;
+  Session _sessionFromAuthData(Map<String, dynamic> data) {
+    return Session.fromAuthResponse(data);
   }
 
   @override
-  Future<Either<Failure, Jwt>> refreshToken(RefreshTokenRequest request) async {
-    final either = await Either.tryFailure(() => _authApi.refreshToken(request));
-    return either;
+  Future<Either<Failure, Session>> login(LoginRequest request) async {
+    final either = await Either.tryFailure(() => _authApi.login(request));
+    if (either.isLeft) return Left(either.left);
+    final response = either.right;
+    if (!response.success || response.data == null) {
+      return Left(Failure.error(response.message));
+    }
+    final session = _sessionFromAuthData(response.data! as Map<String, dynamic>);
+    await _authLocalSecureStorage.insertSession(session);
+    return Right(session);
+  }
+
+  @override
+  Future<Either<Failure, Session>> register(RegisterRequest request) async {
+    final either = await Either.tryFailure(() => _authApi.register(request));
+    if (either.isLeft) return Left(either.left);
+    final response = either.right;
+    if (!response.success || response.data == null) {
+      return Left(Failure.error(response.message));
+    }
+    final session = _sessionFromAuthData(response.data! as Map<String, dynamic>);
+    await _authLocalSecureStorage.insertSession(session);
+    return Right(session);
+  }
+
+  @override
+  Future<Either<Failure, Jwt>> refreshToken(String refreshToken) async {
+    final either = await Either.tryFailure(
+      () => _authApi.refreshToken(RefreshTokenRequest(refreshToken: refreshToken)),
+    );
+    if (either.isLeft) return Left(either.left);
+    final response = either.right;
+    if (!response.success || response.data == null) {
+      return Left(Failure.error(response.message));
+    }
+    return Right(Jwt.fromJson(response.data! as Map<String, dynamic>));
   }
 
   @override
@@ -66,14 +106,13 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<String?> getInstallationId() async {
-    final localInstallationId = await _authLocalSecureStorage.getInstallationId();
+    final localInstallationId = await _authLocalSecureStorage
+        .getInstallationId();
     if (localInstallationId != null) {
       return localInstallationId;
     }
-
     final deviceService = DeviceService();
     final newInstallationId = await deviceService.getUniqueDeviceId();
-
     await _authLocalSecureStorage.insertInstallationId(newInstallationId);
     return newInstallationId;
   }
@@ -84,23 +123,52 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<void> logout() async => _authLocalSecureStorage.deleteSession();
-
-  @override
-  Future<Either<Failure, LocationModel>> getLocation(int locationCode) async {
-    final either = await Either.tryFailure(() => _authApi.getLocation(locationCode));
-    return either;
+  Future<void> logout() async {
+    await Either.tryFailure(_authApi.logout);
+    await _authLocalSecureStorage.deleteSession();
   }
 
   @override
-  Future<Either<Failure, Shift>> getShift(int shiftId) async {
-    final either = await Either.tryFailure(() => _authApi.getShift(shiftId));
-    return either;
+  Future<Either<Failure, User>> fetchMe() async {
+    final either = await Either.tryFailure(_authApi.getMe);
+    if (either.isLeft) return Left(either.left);
+    final response = either.right;
+    if (!response.success || response.data == null) {
+      return Left(Failure.error(response.message));
+    }
+    return Right(response.data!);
   }
 
   @override
-  Future<Either<Failure, User>> getEmployee(int id) async {
-    final either = await Either.tryFailure(() => _authApi.getEmployee(id));
-    return either;
+  Future<Either<Failure, User>> updateMe(UpdateMeRequest request) async {
+    final either = await Either.tryFailure(() => _authApi.updateMe(request));
+    if (either.isLeft) return Left(either.left);
+    final response = either.right;
+    if (!response.success || response.data == null) {
+      return Left(Failure.error(response.message));
+    }
+    return Right(response.data!);
+  }
+
+  @override
+  Future<Either<Failure, ApiResponse<dynamic>>> forgotPassword(
+    ForgotPasswordRequest request,
+  ) async {
+    return Either.tryFailure(() => _authApi.forgotPassword(request));
+  }
+
+  @override
+  Future<Either<Failure, ApiResponse<dynamic>>> resetPassword(
+    ResetPasswordRequest request,
+  ) async {
+    return Either.tryFailure(() => _authApi.resetPassword(request));
+  }
+
+  @override
+  Future<bool> resendVerificationEmail(String email) async {
+    final either = await Either.tryFailure(
+      () => _authApi.resendVerificationEmail({'email': email}),
+    );
+    return either.isRight && either.right.success;
   }
 }

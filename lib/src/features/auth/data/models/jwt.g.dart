@@ -7,13 +7,15 @@ part of 'jwt.dart';
 // **************************************************************************
 
 Jwt _$JwtFromJson(Map<String, dynamic> json) => Jwt(
-  token: json['token'] as String?,
-  tokenexpire: json['tokenexpire'] == null
-      ? null
-      : DateTime.parse(json['tokenexpire'] as String),
+  accessToken: json['access_token'] as String?,
+  refreshToken: json['refresh_token'] as String?,
+  tokenType: json['token_type'] as String?,
+  expiresIn: (json['expires_in'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$JwtToJson(Jwt instance) => <String, dynamic>{
-  'token': instance.token,
-  'tokenexpire': instance.tokenexpire?.toIso8601String(),
+  'access_token': instance.accessToken,
+  'refresh_token': instance.refreshToken,
+  'token_type': instance.tokenType,
+  'expires_in': instance.expiresIn,
 };

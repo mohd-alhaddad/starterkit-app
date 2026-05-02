@@ -132,6 +132,7 @@ class TextFieldWidget extends StatelessWidget with _MixinFormField {
               ),
           decoration: inputDecoration(
             hasError: field.hasError,
+            errorText: field.errorText,
 
             context,
             prefixIcon: prefixIcon,

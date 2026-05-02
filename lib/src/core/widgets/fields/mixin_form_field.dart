@@ -17,6 +17,7 @@ mixin _MixinFormField {
     BorderSide? borderSide,
     InputBorder? focusedBorder,
     bool? hasError,
+    String? errorText,
     FloatingLabelAlignment? floatingLabelAlignment,
     FloatingLabelBehavior? floatingLabelBehavior,
   }) {
@@ -29,6 +30,11 @@ mixin _MixinFormField {
             context.textStyles.bodyMdRegular16.copyWith(
               color: context.colors.textTertiary,
             ),
+      ),
+      errorText: errorText,
+      errorMaxLines: 3,
+      errorStyle: context.textStyles.bodySmRegular12.copyWith(
+        color: context.colors.red600,
       ),
       floatingLabelAlignment: floatingLabelAlignment,
       floatingLabelBehavior: floatingLabelBehavior,

@@ -8,10 +8,10 @@ part of 'session.dart';
 
 Session _$SessionFromJson(Map<String, dynamic> json) => Session(
   jwt: Jwt.fromJson(json['jwt'] as Map<String, dynamic>),
-  employee: User.fromJson(json['employee'] as Map<String, dynamic>),
+  user: User.fromJson(json['user'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$SessionToJson(Session instance) => <String, dynamic>{
-  'jwt': instance.jwt,
-  'employee': instance.employee,
+  'jwt': instance.jwt.toJson(),
+  'user': instance.user.toJson(),
 };

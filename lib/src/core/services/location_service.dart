@@ -4,7 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:starterkit/generated/codegen_loader.g.dart';
 import 'package:starterkit/src/core/either/either.dart';
-import 'package:starterkit/src/features/auth/domain/entities/checkin_error.dart';
+import 'package:starterkit/src/core/services/action_error.dart';
 
 /// Interface for Location Service
 abstract class ILocationService {

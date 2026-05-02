@@ -2,17 +2,17 @@ part of '../app_theme.dart';
 
 @immutable
 mixin _AppColors {
-  final Color primary_50 = const Color(0xFFF4E9EE);
-  final Color primary_100 = const Color(0xFFDDBCCA);
-  final Color primary_200 = const Color(0xFF999AFF);
-  final Color primary_300 = const Color(0xFF6B6CFF);
-  final Color primary_400 = const Color(0xFF6B6CFF);
-  final Color primary_500 = const Color(0xFF6B6CFF);
-  final Color primary_600 = const Color(0xFF6061FF);
-  final Color primary_700 = const Color(0xFF563FE9);
-  final Color primary_800 = const Color(0xFF4527CC);
-  final Color primary_900 = const Color(0xFF342785);
-  final Color primary_1000 = const Color(0xFF342785);
+  final Color primary_50 = const Color(0xFFE6FAF6);
+  final Color primary_100 = const Color(0xFFB8F0E1);
+  final Color primary_200 = const Color(0xFF7FE0C6);
+  final Color primary_300 = const Color(0xFF42CDA8);
+  final Color primary_400 = const Color(0xFF1DB890);
+  final Color primary_500 = const Color(0xFF14A37D);
+  final Color primary_600 = const Color(0xFF108B6B);
+  final Color primary_700 = const Color(0xFF0D7459);
+  final Color primary_800 = const Color(0xFF0A5C46);
+  final Color primary_900 = const Color(0xFF073F31);
+  final Color primary_1000 = const Color(0xFF052B22);
 
   final Color grey_50 = const Color(0xFFF8F7F7);
   final Color grey_100 = const Color(0xFFE8E5E6);

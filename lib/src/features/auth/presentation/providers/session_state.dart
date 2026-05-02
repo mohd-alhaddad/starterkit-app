@@ -1,8 +1,8 @@
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:starterkit/src/features/auth/data/di/di.dart';
 import 'package:starterkit/src/features/auth/data/models/jwt.dart';
 import 'package:starterkit/src/features/auth/data/models/session.dart';
 import 'package:starterkit/src/features/auth/data/models/user.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'session_state.g.dart';
 
@@ -22,20 +22,21 @@ class SessionState extends _$SessionState {
   Future<void> updateToken(Jwt token) async {
     if (state != null) {
       final authRepository = ref.read(authRepositoryProvider);
-
       state = state!.copyWith(jwt: token);
-
-      authRepository.updateLocalSession(state!);
+      await authRepository.updateLocalSession(state!);
     }
+  }
+
+  Future<void> updateTokenFromMap(Map<String, dynamic> json) async {
+    final token = Jwt.fromJson(json);
+    await updateToken(token);
   }
 
   Future<void> updateUser(User user) async {
     if (state != null) {
       final authRepository = ref.read(authRepositoryProvider);
-
-      state = state!.copyWith(employee: user);
-
-      authRepository.updateLocalSession(state!);
+      state = state!.copyWith(user: user);
+      await authRepository.updateLocalSession(state!);
     }
   }
 

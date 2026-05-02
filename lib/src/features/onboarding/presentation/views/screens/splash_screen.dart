@@ -6,7 +6,6 @@ import 'package:starterkit/gen/assets.gen.dart';
 import 'package:starterkit/src/config/app_router.gr.dart';
 import 'package:starterkit/src/core/di/injection_container.dart';
 import 'package:starterkit/src/core/providers/connectivity_provider.dart';
-import 'package:starterkit/src/core/providers/shift_notification_state.dart';
 import 'package:starterkit/src/core/services/local_notification_service.dart';
 import 'package:starterkit/src/core/utils/global_function.dart';
 import 'package:starterkit/src/core/widgets/widgets.dart';
@@ -21,14 +20,21 @@ class SplashScreen extends ConsumerStatefulWidget {
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends ConsumerState<SplashScreen> {
+class _SplashScreenState extends ConsumerState<SplashScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
   @override
   void initState() {
     super.initState();
-    init();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..forward();
+    _init();
   }
 
-  Future<void> init() async {
+  Future<void> _init() async {
     await ref.read(installationIdStateProvider.future);
     await ref.read(localStorageProvider).init();
 
@@ -38,27 +44,39 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
     await LocalNotificationService.instance.requestPermissions();
 
-    ref..read(connectivityStatusProvider)
-    ..read(shiftNotificationStateProvider);
-    await Future<void>.delayed(const Duration(milliseconds: 500));
+    ref.read(connectivityStatusProvider);
+    await Future<void>.delayed(const Duration(milliseconds: 700));
     if (!mounted) return;
-    context.replaceRoute(const AuthLoginRoute());
+    final hasSession = ref.read(sessionStateProvider) != null;
+    context.replaceRoute(
+      hasSession ? const AppShellRoute() : const AuthLoginRoute(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
       backgroundWidget: const ContainerGradientBg(),
-
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          const SizedBox(width: double.infinity),
-
-          Assets.images.starterkitlogo1.image(width: 112.h, height: 89.h),
-
-          const SizedBox(width: double.infinity),
-        ],
+      child: Center(
+        child: FadeTransition(
+          opacity: _controller,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.85, end: 1).animate(
+              CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
+            ),
+            child: Assets.images.greenLogo.image(
+              width: 132.h,
+              height: 180.h,
+              fit: BoxFit.contain,
+            ),
+          ),
+        ),
       ),
     );
   }

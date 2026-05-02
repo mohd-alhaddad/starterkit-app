@@ -1,85 +1,122 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:json_annotation/json_annotation.dart';
 
 part 'user.g.dart';
 
 @JsonSerializable()
 class User {
-
   User({
-    this.id,
-    this.companyCode,
-    this.employeeCode,
-    this.employeeNameA,
-    this.employeeNameE,
-    this.idnumber,
-    this.locationCode,
-    this.jobCode,
-    this.empStatus,
-    this.birthDate,
-    this.gender,
-    this.maritalStatus,
-    this.basicSalary,
-    this.housingAllowance,
-    this.otherAllowances,
-    this.idnumberExpiryDate,
-    this.passportNo,
-    this.passportExpiryDate,
-    this.startingDate,
-    this.address,
-    this.phone1,
-    this.phone2,
-    this.eMail,
-    this.shiftId,
-    this.startFinger,
-    this.fingerNotNeed1,
-    this.fingerNotNeed2,
-    this.activateCode,
-    this.mobileSerailNo,
-    this.bankAccountNo,
-    this.ibanCode,
-    this.advanceBalance,
-    this.discountMethod,
-    this.monthlyAdvanceDiscount,
-    this.discountSocialInsurance,
+    required this.id,
+    required this.name,
+    this.email,
+    this.phone,
+    this.rankingTier,
+    this.totalVerifiedContribution,
+    this.nextTier,
+    this.nextTierThreshold,
+    this.amountToNextTier,
+    this.hideRanking,
+    this.hidePaymentsOnOpen,
+    this.notifyInApp,
+    this.notifyExternal,
+    this.emailVerified,
+    this.emailVerifiedAt,
+    this.lastActiveAt,
+    this.createdAt,
+    this.updatedAt,
   });
 
   factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
-  final int? id;
-  final int? companyCode;
-  final String? employeeCode;
-  final String? employeeNameA;
-  final String? employeeNameE;
-  final String? idnumber;
-  final int? locationCode;
-  final String? jobCode;
-  final String? empStatus;
-  final DateTime? birthDate;
-  final String? gender;
-  final String? maritalStatus;
-  final double? basicSalary;
-  final double? housingAllowance;
-  final double? otherAllowances;
-  final DateTime? idnumberExpiryDate;
-  final String? passportNo;
-  final DateTime? passportExpiryDate;
-  final DateTime? startingDate;
-  final String? address;
-  final String? phone1;
-  final String? phone2;
-  final String? eMail;
-  final int? shiftId;
-  final DateTime? startFinger;
-  final bool? fingerNotNeed1;
-  final bool? fingerNotNeed2;
-  final String? activateCode;
-  final String? mobileSerailNo;
-  final String? bankAccountNo;
-  final String? ibanCode;
-  final double? advanceBalance;
-  final String? discountMethod;
-  final double? monthlyAdvanceDiscount;
-  final bool? discountSocialInsurance;
 
-  @override
+  final int id;
+  final String name;
+  final String? email;
+  final String? phone;
+  @JsonKey(name: 'ranking_tier')
+  final String? rankingTier;
+  @JsonKey(name: 'total_verified_contribution')
+  final String? totalVerifiedContribution;
+  @JsonKey(name: 'next_tier')
+  final String? nextTier;
+  @JsonKey(name: 'next_tier_threshold')
+  final String? nextTierThreshold;
+  @JsonKey(name: 'amount_to_next_tier')
+  final String? amountToNextTier;
+  @JsonKey(name: 'hide_ranking')
+  final bool? hideRanking;
+  @JsonKey(name: 'hide_payments_on_open')
+  final bool? hidePaymentsOnOpen;
+  @JsonKey(name: 'notify_in_app')
+  final bool? notifyInApp;
+  @JsonKey(name: 'notify_external')
+  final bool? notifyExternal;
+  @JsonKey(name: 'email_verified')
+  final bool? emailVerified;
+  @JsonKey(name: 'email_verified_at')
+  final String? emailVerifiedAt;
+  @JsonKey(name: 'last_active_at')
+  final String? lastActiveAt;
+  @JsonKey(name: 'created_at')
+  final String? createdAt;
+  @JsonKey(name: 'updated_at')
+  final String? updatedAt;
+
   Map<String, dynamic> toJson() => _$UserToJson(this);
+
+  User copyWith({
+    int? id,
+    String? name,
+    String? email,
+    String? phone,
+    String? rankingTier,
+    String? totalVerifiedContribution,
+    String? nextTier,
+    String? nextTierThreshold,
+    String? amountToNextTier,
+    bool? hideRanking,
+    bool? hidePaymentsOnOpen,
+    bool? notifyInApp,
+    bool? notifyExternal,
+    bool? emailVerified,
+    String? emailVerifiedAt,
+    String? lastActiveAt,
+    String? createdAt,
+    String? updatedAt,
+  }) {
+    return User(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      email: email ?? this.email,
+      phone: phone ?? this.phone,
+      rankingTier: rankingTier ?? this.rankingTier,
+      totalVerifiedContribution:
+          totalVerifiedContribution ?? this.totalVerifiedContribution,
+      nextTier: nextTier ?? this.nextTier,
+      nextTierThreshold: nextTierThreshold ?? this.nextTierThreshold,
+      amountToNextTier: amountToNextTier ?? this.amountToNextTier,
+      hideRanking: hideRanking ?? this.hideRanking,
+      hidePaymentsOnOpen: hidePaymentsOnOpen ?? this.hidePaymentsOnOpen,
+      notifyInApp: notifyInApp ?? this.notifyInApp,
+      notifyExternal: notifyExternal ?? this.notifyExternal,
+      emailVerified: emailVerified ?? this.emailVerified,
+      emailVerifiedAt: emailVerifiedAt ?? this.emailVerifiedAt,
+      lastActiveAt: lastActiveAt ?? this.lastActiveAt,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+}
+
+@JsonSerializable()
+class UserMini {
+  const UserMini({required this.id, required this.name, this.rankingTier});
+
+  factory UserMini.fromJson(Map<String, dynamic> json) =>
+      _$UserMiniFromJson(json);
+
+  final int id;
+  final String name;
+  @JsonKey(name: 'ranking_tier')
+  final String? rankingTier;
+
+  Map<String, dynamic> toJson() => _$UserMiniToJson(this);
 }

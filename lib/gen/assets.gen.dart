@@ -105,8 +105,8 @@ class $AssetsIconsGen {
   /// File path: assets/icons/home-01.svg
   SvgGenImage get home01 => const SvgGenImage('assets/icons/home-01.svg');
 
-  /// File path: assets/icons/starterkitlogo-1.svg
-  SvgGenImage get starterkitlogo1 => const SvgGenImage('assets/icons/starterkitlogo-1.svg');
+  /// File path: assets/icons/kafulogo-1.svg
+  SvgGenImage get kafulogo1 => const SvgGenImage('assets/icons/kafulogo-1.svg');
 
   /// File path: assets/icons/key-01.svg
   SvgGenImage get key01 => const SvgGenImage('assets/icons/key-01.svg');
@@ -197,7 +197,7 @@ class $AssetsIconsGen {
     folder,
     home01Selected,
     home01,
-    starterkitlogo1,
+    kafulogo1,
     key01,
     layoutGrid,
     link05,
@@ -230,13 +230,21 @@ class $AssetsImagesGen {
   AssetGenImage get defaultProfile =>
       const AssetGenImage('assets/images/default-profile.png');
 
-  /// File path: assets/images/starterkitlogo-1.png
-  AssetGenImage get starterkitlogo1 =>
-      const AssetGenImage('assets/images/starterkitlogo-1.png');
+  /// File path: assets/images/green-logo.png
+  AssetGenImage get greenLogo =>
+      const AssetGenImage('assets/images/green-logo.png');
 
-  /// File path: assets/images/starterkitlogo-2.svg
-  SvgGenImage get starterkitlogo2 =>
-      const SvgGenImage('assets/images/starterkitlogo-2.svg');
+  /// File path: assets/images/green-notext-logo.png
+  AssetGenImage get greenNotextLogo =>
+      const AssetGenImage('assets/images/green-notext-logo.png');
+
+  /// File path: assets/images/kafulogo-1.png
+  AssetGenImage get kafulogo1 =>
+      const AssetGenImage('assets/images/kafulogo-1.png');
+
+  /// File path: assets/images/kafulogo-2.svg
+  SvgGenImage get kafulogo2 =>
+      const SvgGenImage('assets/images/kafulogo-2.svg');
 
   /// File path: assets/images/logo-dev.png
   AssetGenImage get logoDev =>
@@ -253,8 +261,10 @@ class $AssetsImagesGen {
   List<dynamic> get values => [
     defaultProfileSelected,
     defaultProfile,
-    starterkitlogo1,
-    starterkitlogo2,
+    greenLogo,
+    greenNotextLogo,
+    kafulogo1,
+    kafulogo2,
     logoDev,
     logoStaging,
     logo,

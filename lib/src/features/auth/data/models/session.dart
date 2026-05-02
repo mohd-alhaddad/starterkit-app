@@ -1,23 +1,30 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:json_annotation/json_annotation.dart';
 import 'package:starterkit/src/features/auth/data/models/jwt.dart';
 import 'package:starterkit/src/features/auth/data/models/user.dart';
 
-part 'session.freezed.dart';
 part 'session.g.dart';
 
-@freezed
-@JsonSerializable()
-class Session with _$Session {
-  Session({required this.jwt, required this.employee});
+@JsonSerializable(explicitToJson: true)
+class Session {
+  const Session({required this.jwt, required this.user});
 
   factory Session.fromJson(Map<String, dynamic> json) =>
       _$SessionFromJson(json);
 
-  @override
+  factory Session.fromAuthResponse(Map<String, dynamic> json) {
+    final userJson = json['user'] as Map<String, dynamic>?;
+    final tokensJson = json['tokens'] as Map<String, dynamic>? ?? json;
+    return Session(
+      jwt: Jwt.fromJson(tokensJson),
+      user: User.fromJson(userJson ?? const {}),
+    );
+  }
+
+  final Jwt jwt;
+  final User user;
+
   Map<String, dynamic> toJson() => _$SessionToJson(this);
 
-  @override
-  final Jwt jwt;
-  @override
-  final User employee;
+  Session copyWith({Jwt? jwt, User? user}) =>
+      Session(jwt: jwt ?? this.jwt, user: user ?? this.user);
 }
