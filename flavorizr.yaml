@@ -5,7 +5,7 @@ app:
 flavors:
   development:
     app:
-      name: "[DEV] Starterkit"
+      name: "[DEV] Olfa"
     android:
       applicationId: "com.starterkit.app.dev"
       icon: "assets/images/logo-dev.png"
@@ -15,7 +15,7 @@ flavors:
 
   staging:
     app:
-      name: "[STAGING] Starterkit"
+      name: "[STAGING] Olfa"
     android:
       applicationId: "com.starterkit.app.staging"
       icon: "assets/images/logo-staging.png"
@@ -25,7 +25,7 @@ flavors:
 
   production:
     app:
-      name: "Starterkit"
+      name: "Olfa"
     android:
       applicationId: "com.starterkit.app"
       icon: "assets/images/logo.png"

@@ -9,17 +9,17 @@ android.apply {
         create("development") {
             dimension = "flavor-type"
             applicationId = "com.starterkit.app.dev"
-            resValue(type = "string", name = "app_name", value = "[DEV] Starterkit")
+            resValue(type = "string", name = "app_name", value = "[DEV] Olfa")
         }
         create("staging") {
             dimension = "flavor-type"
             applicationId = "com.starterkit.app.staging"
-            resValue(type = "string", name = "app_name", value = "[STAGING] Starterkit")
+            resValue(type = "string", name = "app_name", value = "[STAGING] Olfa")
         }
         create("production") {
             dimension = "flavor-type"
             applicationId = "com.starterkit.app"
-            resValue(type = "string", name = "app_name", value = "Starterkit")
+            resValue(type = "string", name = "app_name", value = "Olfa")
         }
     }
 }
