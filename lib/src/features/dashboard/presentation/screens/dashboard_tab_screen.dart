@@ -207,8 +207,14 @@ class _RankingHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = _tierColor(data.ranking.tier, context);
     final localeCode = contextLocaleCode();
+    final paid = num.tryParse(data.user.totalVerifiedContribution ?? '0') ?? 0;
+    final paidLabel = formatSar(paid, localeCode: localeCode);
+    final isUnranked = data.ranking.tier == 'none';
     return Container(
-      padding: EdgeInsetsDirectional.all(context.spaces.spacing400),
+      padding: EdgeInsetsDirectional.symmetric(
+        horizontal: context.spaces.spacing400,
+        vertical: context.spaces.spacing300,
+      ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: AlignmentDirectional.topStart,
@@ -222,55 +228,106 @@ class _RankingHero extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: context.colors.primary500.withAlpha(60),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          RankingBadge(tier: data.ranking.tier),
-          SizedBox(width: 16.h),
+          RankingBadge(tier: data.ranking.tier, size: 60, showLabel: false),
+          SizedBox(width: 12.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextWidget(
-                  LocaleKeys.your_ranking.tr(),
-                  style: context.textStyles.bodyMdRegular14.copyWith(
+                  isUnranked
+                      ? LocaleKeys.no_tier_yet.tr()
+                      : LocaleKeys.your_ranking.tr(),
+                  style: context.textStyles.bodySmRegular12.copyWith(
                     color: Colors.white.withAlpha(200),
                   ),
                 ),
-                SizedBox(height: 4.h),
+                SizedBox(height: 2.h),
                 TextWidget(
-                  data.ranking.tier == 'none'
-                      ? LocaleKeys.no_tier_yet.tr()
+                  isUnranked
+                      ? LocaleKeys.start_giving.tr()
                       : data.ranking.tier.toUpperCase(),
-                  style: context.textStyles.displayXLgBold20.copyWith(
+                  style: context.textStyles.displayLgMedium18.copyWith(
                     color: Colors.white,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                SizedBox(height: 12.h),
+                SizedBox(height: 10.h),
                 RankingProgressBar(
                   percent: data.ranking.progressPercent,
                   color: color,
                 ),
-                SizedBox(height: 8.h),
-                if (data.ranking.amountToNext != null &&
-                    data.ranking.nextTier != null)
-                  TextWidget(
-                    '${LocaleKeys.amount_to_next.tr()}: ${formatSar(data.ranking.amountToNext, localeCode: localeCode)}',
-                    style: context.textStyles.bodySmRegular12.copyWith(
+                SizedBox(height: 6.h),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    TextWidget(
+                      '${LocaleKeys.you_gave.tr()}: $paidLabel',
+                      style: context.textStyles.bodySmRegular12.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (data.ranking.amountToNext != null &&
+                        data.ranking.nextTier != null)
+                      Flexible(
+                        child: TextWidget(
+                          '${LocaleKeys.to_next.tr()}: ${formatSar(data.ranking.amountToNext, localeCode: localeCode)}',
+                          style: context.textStyles.bodySmRegular12.copyWith(
+                            color: Colors.white.withAlpha(220),
+                          ),
+                          textAlign: TextAlign.end,
+                        ),
+                      ),
+                  ],
+                ),
+                SizedBox(height: 6.h),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.favorite_rounded,
+                      size: 14.h,
                       color: Colors.white.withAlpha(220),
                     ),
-                  ),
+                    SizedBox(width: 6.w),
+                    Expanded(
+                      child: TextWidget(
+                        _appreciation(data.ranking.tier),
+                        style: context.textStyles.bodySmRegular12.copyWith(
+                          color: Colors.white.withAlpha(220),
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
         ],
       ),
     );
+  }
+
+  String _appreciation(String tier) {
+    switch (tier) {
+      case 'gold':
+        return LocaleKeys.appreciation_gold.tr();
+      case 'silver':
+        return LocaleKeys.appreciation_silver.tr();
+      case 'bronze':
+        return LocaleKeys.appreciation_bronze.tr();
+      default:
+        return LocaleKeys.appreciation_none.tr();
+    }
   }
 }
 
@@ -507,13 +564,23 @@ class _ActionsFab extends StatelessWidget {
             child: ButtonPrimaryWidget(
               onPressed: () => context.pushRoute(const QrScanRoute()),
               label: LocaleKeys.scan_qr.tr(),
+              prefixIcon: Icon(
+                Icons.qr_code_scanner_rounded,
+                color: context.colors.white,
+                size: 20.h,
+              ),
             ),
           ),
-          SizedBox(width: 12.h),
+          SizedBox(width: 12.w),
           Expanded(
             child: ButtonPrimaryWidget(
               onPressed: () => context.pushRoute(const ContributionCreateRoute()),
               label: LocaleKeys.new_contribution.tr(),
+              prefixIcon: Icon(
+                Icons.add_circle_outline_rounded,
+                color: context.colors.white,
+                size: 20.h,
+              ),
             ),
           ),
         ],

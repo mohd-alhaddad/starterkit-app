@@ -26,7 +26,7 @@ final paymentsFilterStateProvider =
 );
 
 final paymentsListProvider =
-    FutureProvider<PaginatedData<PaymentResource>>((ref) async {
+    FutureProvider.autoDispose<PaginatedData<PaymentResource>>((ref) async {
   final filter = ref.watch(paymentsFilterStateProvider);
   final repo = ref.watch(paymentsRepositoryProvider);
   final either = await repo.list(role: filter.role, status: filter.status);
@@ -35,7 +35,7 @@ final paymentsListProvider =
 });
 
 final paymentDetailProvider =
-    FutureProvider.family<PaymentResource, int>((ref, id) async {
+    FutureProvider.autoDispose.family<PaymentResource, int>((ref, id) async {
   final repo = ref.watch(paymentsRepositoryProvider);
   final either = await repo.getOne(id);
   if (either.isLeft) throw either.left;
@@ -43,7 +43,7 @@ final paymentDetailProvider =
 });
 
 final myAcknowledgmentsProvider =
-    FutureProvider<PaginatedData<PaymentResource>>((ref) async {
+    FutureProvider.autoDispose<PaginatedData<PaymentResource>>((ref) async {
   final repo = ref.watch(paymentsRepositoryProvider);
   final either = await repo.myAcknowledgments();
   if (either.isLeft) throw either.left;

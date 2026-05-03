@@ -62,9 +62,15 @@ class AcknowledgmentsTabScreen extends ConsumerWidget {
                   ),
                   data: (page) {
                     if (page.items.isEmpty) {
-                      return EmptyStateWidget(
-                        icon: Icons.fact_check_outlined,
-                        title: LocaleKeys.no_pending_acks.tr(),
+                      return ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        children: [
+                          SizedBox(height: 32.h),
+                          EmptyStateWidget(
+                            icon: Icons.fact_check_outlined,
+                            title: LocaleKeys.no_pending_acks.tr(),
+                          ),
+                        ],
                       );
                     }
                     return ListView.separated(

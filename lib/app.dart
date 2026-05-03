@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' as intl;
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:starterkit/src/config/app_auto_router_observer.dart';
 import 'package:starterkit/src/config/app_router.dart';
 import 'package:starterkit/src/config/themes/app_design_system.dart';
@@ -31,26 +32,35 @@ class App extends ConsumerWidget {
 
     return AppDesignSystem(
       appTheme: theme,
-      builder: (context) => MaterialApp.router(
-        routerConfig: appRouter.config(
-          navigatorObservers: () => [AppAutoRouterObserver()],
-          rebuildStackOnDeepLink: true,
-          deepLinkTransformer: (uri) async {
-            return SynchronousFuture(uri);
-          },
+      builder: (context) => SkeletonizerConfig(
+        data: SkeletonizerConfigData(
+          effect: ShimmerEffect(
+            baseColor: const Color(0xFFE6E6E6),
+            highlightColor: const Color(0xFFF4F4F4),
+            duration: const Duration(milliseconds: 1100),
+          ),
         ),
-        builder: (context, widget) {
-          if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+        child: MaterialApp.router(
+          routerConfig: appRouter.config(
+            navigatorObservers: () => [AppAutoRouterObserver()],
+            rebuildStackOnDeepLink: true,
+            deepLinkTransformer: (uri) async {
+              return SynchronousFuture(uri);
+            },
+          ),
+          builder: (context, widget) {
+            if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+              return widget ?? const SizedBox();
+            }
             return widget ?? const SizedBox();
-          }
-          return widget ?? const SizedBox();
-        },
-        locale: context.locale,
-        debugShowCheckedModeBanner: false,
-        theme: theme.themeData,
-        localizationsDelegates: context.localizationDelegates,
-        supportedLocales: context.supportedLocales,
-        themeMode: ThemeMode.light,
+          },
+          locale: context.locale,
+          debugShowCheckedModeBanner: false,
+          theme: theme.themeData,
+          localizationsDelegates: context.localizationDelegates,
+          supportedLocales: context.supportedLocales,
+          themeMode: ThemeMode.light,
+        ),
       ),
     );
   }

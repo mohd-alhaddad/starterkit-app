@@ -20,21 +20,27 @@ class EmptyStateWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsetsDirectional.all(context.spaces.spacing600),
+    return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsetsDirectional.fromSTEB(
+        context.spaces.spacing600,
+        context.spaces.spacing800,
+        context.spaces.spacing600,
+        context.spaces.spacing600,
+      ),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
             width: 96.r,
             height: 96.r,
             decoration: BoxDecoration(
-              color: context.colors.primary50,
+              color: context.colors.primary500.withValues(alpha: 0.10),
               shape: BoxShape.circle,
             ),
             child: Icon(
               icon,
-              color: context.colors.primary500,
+              color: context.colors.primary600,
               size: 44.h,
             ),
           ),

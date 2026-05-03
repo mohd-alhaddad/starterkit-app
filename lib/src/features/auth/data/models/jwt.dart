@@ -7,20 +7,20 @@ class Jwt {
   const Jwt({
     this.accessToken,
     this.refreshToken,
-    this.tokenType,
-    this.expiresIn,
+    this.tokenExpiresAt,
+    this.refreshTokenExpiresAt,
   });
 
   factory Jwt.fromJson(Map<String, dynamic> json) => _$JwtFromJson(json);
 
-  @JsonKey(name: 'access_token')
+  @JsonKey(name: 'token')
   final String? accessToken;
   @JsonKey(name: 'refresh_token')
   final String? refreshToken;
-  @JsonKey(name: 'token_type')
-  final String? tokenType;
-  @JsonKey(name: 'expires_in')
-  final int? expiresIn;
+  @JsonKey(name: 'token_expires_at')
+  final String? tokenExpiresAt;
+  @JsonKey(name: 'refresh_token_expires_at')
+  final String? refreshTokenExpiresAt;
 
   String? get token => accessToken;
 
@@ -29,14 +29,15 @@ class Jwt {
   Jwt copyWith({
     String? accessToken,
     String? refreshToken,
-    String? tokenType,
-    int? expiresIn,
+    String? tokenExpiresAt,
+    String? refreshTokenExpiresAt,
   }) {
     return Jwt(
       accessToken: accessToken ?? this.accessToken,
       refreshToken: refreshToken ?? this.refreshToken,
-      tokenType: tokenType ?? this.tokenType,
-      expiresIn: expiresIn ?? this.expiresIn,
+      tokenExpiresAt: tokenExpiresAt ?? this.tokenExpiresAt,
+      refreshTokenExpiresAt:
+          refreshTokenExpiresAt ?? this.refreshTokenExpiresAt,
     );
   }
 }

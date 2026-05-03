@@ -68,15 +68,21 @@ class ContributionsTabScreen extends ConsumerWidget {
                   ),
                   data: (page) {
                     if (page.items.isEmpty) {
-                      return EmptyStateWidget(
-                        icon: Icons.handshake_outlined,
-                        title: LocaleKeys.no_contributions_yet.tr(),
-                        subtitle: LocaleKeys.create_first_contribution.tr(),
-                        actionLabel: LocaleKeys.create.tr(),
-                        actionIcon: Icons.add_circle_outline_rounded,
-                        onAction: () => context.pushRoute(
-                          const ContributionCreateRoute(),
-                        ),
+                      return ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        children: [
+                          SizedBox(height: 32.h),
+                          EmptyStateWidget(
+                            icon: Icons.handshake_outlined,
+                            title: LocaleKeys.no_contributions_yet.tr(),
+                            subtitle: LocaleKeys.create_first_contribution.tr(),
+                            actionLabel: LocaleKeys.create.tr(),
+                            actionIcon: Icons.add_circle_outline_rounded,
+                            onAction: () => context.pushRoute(
+                              const ContributionCreateRoute(),
+                            ),
+                          ),
+                        ],
                       );
                     }
                     return ListView.separated(

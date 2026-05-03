@@ -6,16 +6,30 @@ part of 'create_contribution_request.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
+BeneficiaryInput _$BeneficiaryInputFromJson(Map<String, dynamic> json) =>
+    BeneficiaryInput(
+      identifier: json['identifier'] as String,
+      name: json['name'] as String?,
+    );
+
+Map<String, dynamic> _$BeneficiaryInputToJson(BeneficiaryInput instance) =>
+    <String, dynamic>{
+      'identifier': instance.identifier,
+      'name': ?instance.name,
+    };
+
 ContributorInput _$ContributorInputFromJson(Map<String, dynamic> json) =>
     ContributorInput(
-      userId: (json['user_id'] as num).toInt(),
+      identifier: json['identifier'] as String,
+      name: json['name'] as String?,
       isMandatory: json['is_mandatory'] as bool,
       targetAmount: json['target_amount'] as num?,
     );
 
 Map<String, dynamic> _$ContributorInputToJson(ContributorInput instance) =>
     <String, dynamic>{
-      'user_id': instance.userId,
+      'identifier': instance.identifier,
+      'name': ?instance.name,
       'is_mandatory': instance.isMandatory,
       'target_amount': ?instance.targetAmount,
     };
@@ -26,8 +40,8 @@ CreateContributionRequest _$CreateContributionRequestFromJson(
   title: json['title'] as String,
   visibility: json['visibility'] as String,
   targetAmount: json['target_amount'] as num,
-  beneficiaryUserIds: (json['beneficiary_user_ids'] as List<dynamic>)
-      .map((e) => (e as num).toInt())
+  beneficiaries: (json['beneficiaries'] as List<dynamic>)
+      .map((e) => BeneficiaryInput.fromJson(e as Map<String, dynamic>))
       .toList(),
   description: json['description'] as String?,
   requiresConfirmation: json['requires_confirmation'] as bool? ?? true,
@@ -46,6 +60,6 @@ Map<String, dynamic> _$CreateContributionRequestToJson(
   'visibility': instance.visibility,
   'target_amount': instance.targetAmount,
   'requires_confirmation': instance.requiresConfirmation,
-  'beneficiary_user_ids': instance.beneficiaryUserIds,
+  'beneficiaries': instance.beneficiaries,
   'contributors': instance.contributors,
 };

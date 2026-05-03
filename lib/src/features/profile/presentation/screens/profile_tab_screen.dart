@@ -284,64 +284,90 @@ class _EmailVerificationBadgeState extends State<_EmailVerificationBadge> {
   @override
   Widget build(BuildContext context) {
     final verified = widget.user.emailVerified ?? false;
-    final color = verified ? context.colors.green600 : context.colors.yellow700;
-    final bg = verified ? context.colors.green50 : context.colors.yellow50;
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      padding: EdgeInsetsDirectional.symmetric(
-        horizontal: 12.w,
-        vertical: 6.h,
-      ),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.all(context.corners.full),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            verified
-                ? Icons.verified_rounded
-                : Icons.error_outline_rounded,
-            color: color,
-            size: 18.h,
+    if (verified) {
+      return Container(
+        padding: EdgeInsetsDirectional.symmetric(
+          horizontal: 12.w,
+          vertical: 6.h,
+        ),
+        decoration: BoxDecoration(
+          color: context.colors.green50,
+          borderRadius: BorderRadius.all(context.corners.full),
+          border: Border.all(
+            color: context.colors.green600.withValues(alpha: 0.4),
           ),
-          SizedBox(width: 6.w),
-          TextWidget(
-            verified
-                ? LocaleKeys.email_verified.tr()
-                : LocaleKeys.email_not_verified.tr(),
-            style: context.textStyles.bodyMdMedium14.copyWith(color: color),
-          ),
-          if (!verified) ...[
-            SizedBox(width: 8.w),
-            InkWell(
-              onTap: _resend,
-              borderRadius: BorderRadius.all(context.corners.full),
-              child: Padding(
-                padding: EdgeInsetsDirectional.symmetric(
-                  horizontal: 8.w,
-                  vertical: 2.h,
-                ),
-                child: _resending
-                    ? SizedBox(
-                        width: 14.h,
-                        height: 14.h,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: color,
-                        ),
-                      )
-                    : Icon(
-                        Icons.refresh_rounded,
-                        color: color,
-                        size: 18.h,
-                      ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.verified_rounded,
+              color: context.colors.green600,
+              size: 18.h,
+            ),
+            SizedBox(width: 6.w),
+            TextWidget(
+              LocaleKeys.email_verified.tr(),
+              style: context.textStyles.bodyMdMedium14.copyWith(
+                color: context.colors.green600,
               ),
             ),
           ],
+        ),
+      );
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsetsDirectional.all(14.w),
+      decoration: BoxDecoration(
+        color: context.colors.yellow50,
+        borderRadius: BorderRadius.all(context.corners.lg),
+        border: Border.all(
+          color: context.colors.yellow700.withValues(alpha: 0.4),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.mark_email_unread_rounded,
+                color: context.colors.yellow700,
+                size: 22.h,
+              ),
+              SizedBox(width: 8.w),
+              Expanded(
+                child: TextWidget(
+                  LocaleKeys.email_not_verified.tr(),
+                  style: context.textStyles.bodyMdMedium14.copyWith(
+                    color: context.colors.yellow800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 6.h),
+          TextWidget(
+            LocaleKeys.email_not_verified_hint.tr(),
+            style: context.textStyles.bodySmRegular12.copyWith(
+              color: context.colors.grey800,
+            ),
+          ),
+          SizedBox(height: 12.h),
+          ButtonPrimaryWidget(
+            onPressed: _resending ? null : _resend,
+            isLoading: _resending,
+            label: LocaleKeys.resend_verification.tr(),
+            color: context.colors.yellow700,
+            prefixIcon: Icon(
+              Icons.send_rounded,
+              color: context.colors.white,
+              size: 18.h,
+            ),
+          ),
         ],
       ),
     );

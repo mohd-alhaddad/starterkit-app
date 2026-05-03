@@ -14,20 +14,37 @@ import 'package:starterkit/src/features/contributions/presentation/providers/con
 
 enum SplitMode { equal, amount, percent }
 
-class _ContributorRow {
-  _ContributorRow({int? id})
-      : userIdController = TextEditingController(),
-        valueController = TextEditingController(),
-        isMandatory = false,
-        rowId = id ?? DateTime.now().microsecondsSinceEpoch;
+class _BeneficiaryRow {
+  _BeneficiaryRow()
+      : identifierController = TextEditingController(),
+        nameController = TextEditingController(),
+        rowId = DateTime.now().microsecondsSinceEpoch;
 
   final int rowId;
-  final TextEditingController userIdController;
-  final TextEditingController valueController;
-  bool isMandatory;
+  final TextEditingController identifierController;
+  final TextEditingController nameController;
 
   void dispose() {
-    userIdController.dispose();
+    identifierController.dispose();
+    nameController.dispose();
+  }
+}
+
+class _ContributorRow {
+  _ContributorRow()
+      : identifierController = TextEditingController(),
+        nameController = TextEditingController(),
+        valueController = TextEditingController(),
+        rowId = DateTime.now().microsecondsSinceEpoch;
+
+  final int rowId;
+  final TextEditingController identifierController;
+  final TextEditingController nameController;
+  final TextEditingController valueController;
+
+  void dispose() {
+    identifierController.dispose();
+    nameController.dispose();
     valueController.dispose();
   }
 }
@@ -47,13 +64,13 @@ class _ContributionCreateScreenState
   final _title = TextEditingController();
   final _description = TextEditingController();
   final _amount = TextEditingController();
-  final _beneficiaryIds = TextEditingController();
 
   String _visibility = 'private';
   bool _requiresConfirmation = true;
   bool _submitting = false;
 
   SplitMode _splitMode = SplitMode.equal;
+  final List<_BeneficiaryRow> _beneficiaries = [_BeneficiaryRow()];
   final List<_ContributorRow> _contributors = [_ContributorRow()];
 
   @override
@@ -61,7 +78,9 @@ class _ContributionCreateScreenState
     _title.dispose();
     _description.dispose();
     _amount.dispose();
-    _beneficiaryIds.dispose();
+    for (final row in _beneficiaries) {
+      row.dispose();
+    }
     for (final row in _contributors) {
       row.dispose();
     }
@@ -96,15 +115,26 @@ class _ContributionCreateScreenState
     return total;
   }
 
+  String? _nullIfEmpty(String? value) {
+    if (value == null) return null;
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     final amount = _targetAmount;
-    final beneficiaryIds = _beneficiaryIds.text
-        .split(',')
-        .map((s) => int.tryParse(s.trim()))
-        .whereType<int>()
-        .toList();
-    if (beneficiaryIds.isEmpty) {
+
+    final beneficiaryPayload = <BeneficiaryInput>[];
+    for (final row in _beneficiaries) {
+      final identifier = row.identifierController.text.trim();
+      if (identifier.isEmpty) continue;
+      beneficiaryPayload.add(BeneficiaryInput(
+        identifier: identifier,
+        name: _nullIfEmpty(row.nameController.text),
+      ));
+    }
+    if (beneficiaryPayload.isEmpty) {
       OperationInfoModal.showError(
         context,
         subTitle: LocaleKeys.beneficiary_required.tr(),
@@ -115,12 +145,13 @@ class _ContributionCreateScreenState
     final contributorPayload = <ContributorInput>[];
     for (var i = 0; i < _contributors.length; i++) {
       final row = _contributors[i];
-      final userId = int.tryParse(row.userIdController.text.trim());
-      if (userId == null) continue;
+      final identifier = row.identifierController.text.trim();
+      if (identifier.isEmpty) continue;
       final amt = _targetForRow(i);
       contributorPayload.add(ContributorInput(
-        userId: userId,
-        isMandatory: row.isMandatory,
+        identifier: identifier,
+        name: _nullIfEmpty(row.nameController.text),
+        isMandatory: false,
         targetAmount: amt,
       ));
     }
@@ -143,7 +174,7 @@ class _ContributionCreateScreenState
             : _description.text.trim(),
         visibility: _visibility,
         targetAmount: amount,
-        beneficiaryUserIds: beneficiaryIds,
+        beneficiaries: beneficiaryPayload,
         requiresConfirmation: _requiresConfirmation,
         contributors: contributorPayload,
       ),
@@ -226,16 +257,16 @@ class _ContributionCreateScreenState
                       : null;
                 },
               ),
-              SizedBox(height: 12.h),
-              TextFieldWidget(
-                controller: _beneficiaryIds,
-                labelText: LocaleKeys.beneficiary_ids_csv.tr(),
-                keyboardType: TextInputType.text,
-                prefixIcon: Icon(
-                  Icons.group_outlined,
-                  color: context.colors.grey700,
-                  size: 20.h,
+              SizedBox(height: 16.h),
+              _BeneficiariesSection(
+                beneficiaries: _beneficiaries,
+                onAdd: () => setState(
+                  () => _beneficiaries.add(_BeneficiaryRow()),
                 ),
+                onRemove: (i) => setState(() {
+                  _beneficiaries[i].dispose();
+                  _beneficiaries.removeAt(i);
+                }),
               ),
               SizedBox(height: 16.h),
               _VisibilityRow(
@@ -285,6 +316,137 @@ class _ContributionCreateScreenState
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _BeneficiariesSection extends StatelessWidget {
+  const _BeneficiariesSection({
+    required this.beneficiaries,
+    required this.onAdd,
+    required this.onRemove,
+  });
+
+  final List<_BeneficiaryRow> beneficiaries;
+  final VoidCallback onAdd;
+  final void Function(int) onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final canRemove = beneficiaries.length > 1;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Icon(
+              Icons.people_outline_rounded,
+              color: context.colors.grey800,
+              size: 20.h,
+            ),
+            SizedBox(width: 8.w),
+            TextWidget(
+              LocaleKeys.beneficiaries.tr(),
+              style: context.textStyles.displayLgMedium18.copyWith(
+                color: context.colors.grey900,
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 12.h),
+        ...List.generate(beneficiaries.length, (i) {
+          return Padding(
+            padding: EdgeInsetsDirectional.only(bottom: 8.h),
+            child: _BeneficiaryTile(
+              row: beneficiaries[i],
+              canRemove: canRemove,
+              onRemove: () => onRemove(i),
+            ),
+          );
+        }),
+        SizedBox(height: 4.h),
+        OutlinedButton.icon(
+          onPressed: onAdd,
+          icon: Icon(Icons.person_add_alt_1_rounded, size: 18.h),
+          label: Text(LocaleKeys.add_beneficiary.tr()),
+          style: OutlinedButton.styleFrom(
+            padding: EdgeInsetsDirectional.symmetric(
+              vertical: 12.h,
+              horizontal: 16.w,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(context.corners.full),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _BeneficiaryTile extends StatelessWidget {
+  const _BeneficiaryTile({
+    required this.row,
+    required this.canRemove,
+    required this.onRemove,
+  });
+
+  final _BeneficiaryRow row;
+  final bool canRemove;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsetsDirectional.all(12.w),
+      decoration: BoxDecoration(
+        color: context.colors.white,
+        borderRadius: BorderRadius.all(context.corners.lg),
+        border: Border.all(color: context.colors.grey100),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: TextFieldWidget(
+                  controller: row.identifierController,
+                  labelText: LocaleKeys.email_or_phone.tr(),
+                  keyboardType: TextInputType.emailAddress,
+                  prefixIcon: Icon(
+                    Icons.alternate_email_rounded,
+                    color: context.colors.grey700,
+                    size: 20.h,
+                  ),
+                ),
+              ),
+              SizedBox(width: 8.w),
+              IconButton(
+                tooltip: LocaleKeys.remove.tr(),
+                icon: Icon(
+                  Icons.delete_outline_rounded,
+                  color: canRemove
+                      ? context.colors.red600
+                      : context.colors.grey400,
+                  size: 22.h,
+                ),
+                onPressed: canRemove ? onRemove : null,
+              ),
+            ],
+          ),
+          SizedBox(height: 8.h),
+          TextFieldWidget(
+            controller: row.nameController,
+            labelText: LocaleKeys.optional_name.tr(),
+            prefixIcon: Icon(
+              Icons.person_outline_rounded,
+              color: context.colors.grey700,
+              size: 20.h,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -489,14 +651,11 @@ class _ContributorTile extends StatelessWidget {
             children: [
               Expanded(
                 child: TextFieldWidget(
-                  controller: row.userIdController,
-                  labelText: LocaleKeys.user_id.tr(),
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                  ],
+                  controller: row.identifierController,
+                  labelText: LocaleKeys.email_or_phone.tr(),
+                  keyboardType: TextInputType.emailAddress,
                   prefixIcon: Icon(
-                    Icons.person_outline_rounded,
+                    Icons.alternate_email_rounded,
                     color: context.colors.grey700,
                     size: 20.h,
                   ),
@@ -513,6 +672,26 @@ class _ContributorTile extends StatelessWidget {
                 onPressed: onRemove,
               ),
             ],
+          ),
+          SizedBox(height: 8.h),
+          TextFieldWidget(
+            controller: row.nameController,
+            labelText: LocaleKeys.optional_name.tr(),
+            keyboardType: TextInputType.name,
+            prefixIcon: Icon(
+              Icons.person_outline_rounded,
+              color: context.colors.grey700,
+              size: 20.h,
+            ),
+          ),
+          Padding(
+            padding: EdgeInsetsDirectional.only(top: 4.h, start: 4.w),
+            child: TextWidget(
+              LocaleKeys.optional_name_hint.tr(),
+              style: context.textStyles.bodySmRegular12.copyWith(
+                color: context.colors.grey700,
+              ),
+            ),
           ),
           SizedBox(height: 8.h),
           readOnlyValue

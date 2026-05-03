@@ -8,7 +8,7 @@ part of 'contribution_resource.dart';
 
 ContributorEntry _$ContributorEntryFromJson(Map<String, dynamic> json) =>
     ContributorEntry(
-      id: (json['id'] as num).toInt(),
+      id: (json['id'] as num?)?.toInt(),
       user: UserMini.fromJson(json['user'] as Map<String, dynamic>),
       isMandatory: json['is_mandatory'] as bool,
       targetAmount: json['target_amount'] as String?,

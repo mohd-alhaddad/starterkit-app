@@ -279,6 +279,11 @@ abstract class  LocaleKeys {
   static const acknowledgments = 'acknowledgments';
   static const qr_manual_hint = 'qr_manual_hint';
   static const qr_code = 'qr_code';
+  static const qr_permission_denied = 'qr_permission_denied';
+  static const qr_open_settings = 'qr_open_settings';
+  static const qr_torch = 'qr_torch';
+  static const qr_flip_camera = 'qr_flip_camera';
+  static const qr_camera_unavailable = 'qr_camera_unavailable';
   static const retry = 'retry';
   static const settings = 'settings';
   static const language = 'language';
@@ -319,6 +324,9 @@ abstract class  LocaleKeys {
   static const remove = 'remove';
   static const at_least_one_contributor = 'at_least_one_contributor';
   static const advanced = 'advanced';
+  static const add_beneficiary = 'add_beneficiary';
+  static const optional_name = 'optional_name';
+  static const optional_name_hint = 'optional_name_hint';
   static const payer = 'payer';
   static const acknowledged_by = 'acknowledged_by';
   static const evidence = 'evidence';
@@ -332,5 +340,22 @@ abstract class  LocaleKeys {
   static const notif_payment_rejected = 'notif_payment_rejected';
   static const tier_promoted_to = 'tier_promoted_to';
   static const no_notifications = 'no_notifications';
+  static const email_not_verified_hint = 'email_not_verified_hint';
+  static const qr_grant_permission = 'qr_grant_permission';
+  static const qr_share_title = 'qr_share_title';
+  static const qr_share_hint = 'qr_share_hint';
+  static const share_qr = 'share_qr';
+  static const share_failed = 'share_failed';
+  static const tier_gold = 'tier_gold';
+  static const tier_silver = 'tier_silver';
+  static const tier_bronze = 'tier_bronze';
+  static const tier_none = 'tier_none';
+  static const you_gave = 'you_gave';
+  static const to_next = 'to_next';
+  static const start_giving = 'start_giving';
+  static const appreciation_gold = 'appreciation_gold';
+  static const appreciation_silver = 'appreciation_silver';
+  static const appreciation_bronze = 'appreciation_bronze';
+  static const appreciation_none = 'appreciation_none';
 
 }

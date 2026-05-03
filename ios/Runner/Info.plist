@@ -47,6 +47,8 @@
     <true/>
     <key>NSLocationWhenInUseUsageDescription</key>
     <string>This app needs access to location when open.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Used to scan contribution QR codes for quick payment.</string>
     <key>UIBackgroundModes</key>
     <array>
         <string>fetch</string>

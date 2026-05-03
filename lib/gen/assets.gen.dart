@@ -257,6 +257,18 @@ class $AssetsImagesGen {
   /// File path: assets/images/logo.png
   AssetGenImage get logo => const AssetGenImage('assets/images/logo.png');
 
+  /// File path: assets/images/ranking-bronze-badge.png
+  AssetGenImage get rankingBronzeBadge =>
+      const AssetGenImage('assets/images/ranking-bronze-badge.png');
+
+  /// File path: assets/images/ranking-gold-badge.png
+  AssetGenImage get rankingGoldBadge =>
+      const AssetGenImage('assets/images/ranking-gold-badge.png');
+
+  /// File path: assets/images/ranking-silver-badge.png
+  AssetGenImage get rankingSilverBadge =>
+      const AssetGenImage('assets/images/ranking-silver-badge.png');
+
   /// List of all assets
   List<dynamic> get values => [
     defaultProfileSelected,
@@ -268,6 +280,9 @@ class $AssetsImagesGen {
     logoDev,
     logoStaging,
     logo,
+    rankingBronzeBadge,
+    rankingGoldBadge,
+    rankingSilverBadge,
   ];
 }
 

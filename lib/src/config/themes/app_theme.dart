@@ -55,21 +55,36 @@ class AppTheme {
     scaffoldBackgroundColor: colors.white,
     bottomSheetTheme: BottomSheetThemeData(backgroundColor: colors.grey50),
     extensions: [
-      SkeletonizerConfigData.dark(
-        effect: const ShimmerEffect(
+      SkeletonizerConfigData(
+        effect: ShimmerEffect(
+          baseColor: colors.grey100,
+          highlightColor: colors.grey50,
           end: AlignmentDirectional.centerStart,
           begin: AlignmentDirectional.centerEnd,
-          duration: Duration(milliseconds: 1000),
+          duration: const Duration(milliseconds: 1100),
         ),
-        containersColor: const Color(0xFF1F1F1F),
+        containersColor: colors.grey100,
         textBorderRadius: TextBoneBorderRadius(BorderRadius.all(corners.full)),
       ),
     ],
-    colorScheme: const ColorScheme.light(),
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: colors.primary500,
+      brightness: Brightness.light,
+      primary: colors.primary500,
+      onPrimary: colors.white,
+      secondary: colors.primary600,
+      onSecondary: colors.white,
+      surface: colors.white,
+      error: colors.red600,
+    ),
 
     /// Add other colors based on appTheme
     dividerTheme: const DividerThemeData(thickness: 0.5),
-    textSelectionTheme: const TextSelectionThemeData(),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: colors.primary600,
+      selectionColor: colors.primary100,
+      selectionHandleColor: colors.primary500,
+    ),
     inputDecorationTheme: const InputDecorationTheme(
       border: InputBorder.none,
       focusedBorder: InputBorder.none,
@@ -79,6 +94,42 @@ class AppTheme {
     ),
     listTileTheme: ListTileThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(corners.xs)),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith<Color?>((states) {
+        if (states.contains(WidgetState.disabled)) return colors.grey300;
+        if (states.contains(WidgetState.selected)) return colors.white;
+        return colors.grey50;
+      }),
+      trackColor: WidgetStateProperty.resolveWith<Color?>((states) {
+        if (states.contains(WidgetState.disabled)) return colors.grey200;
+        if (states.contains(WidgetState.selected)) return colors.primary500;
+        return colors.grey300;
+      }),
+      trackOutlineColor: WidgetStateProperty.resolveWith<Color?>((states) {
+        if (states.contains(WidgetState.selected)) return colors.primary500;
+        return colors.grey300;
+      }),
+    ),
+    checkboxTheme: CheckboxThemeData(
+      fillColor: WidgetStateProperty.resolveWith<Color?>((states) {
+        if (states.contains(WidgetState.selected)) return colors.primary500;
+        return null;
+      }),
+      checkColor: WidgetStateProperty.all(colors.white),
+    ),
+    radioTheme: RadioThemeData(
+      fillColor: WidgetStateProperty.resolveWith<Color?>((states) {
+        if (states.contains(WidgetState.selected)) return colors.primary500;
+        return colors.grey400;
+      }),
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: colors.primary500,
+    ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: colors.primary500,
+      foregroundColor: colors.white,
     ),
     // Define other theme properties
   );

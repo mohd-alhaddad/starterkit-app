@@ -3,9 +3,23 @@ import 'package:json_annotation/json_annotation.dart';
 part 'create_contribution_request.g.dart';
 
 @JsonSerializable(includeIfNull: false)
+class BeneficiaryInput {
+  const BeneficiaryInput({required this.identifier, this.name});
+
+  factory BeneficiaryInput.fromJson(Map<String, dynamic> json) =>
+      _$BeneficiaryInputFromJson(json);
+
+  final String identifier;
+  final String? name;
+
+  Map<String, dynamic> toJson() => _$BeneficiaryInputToJson(this);
+}
+
+@JsonSerializable(includeIfNull: false)
 class ContributorInput {
   const ContributorInput({
-    required this.userId,
+    required this.identifier,
+    this.name,
     required this.isMandatory,
     this.targetAmount,
   });
@@ -13,8 +27,8 @@ class ContributorInput {
   factory ContributorInput.fromJson(Map<String, dynamic> json) =>
       _$ContributorInputFromJson(json);
 
-  @JsonKey(name: 'user_id')
-  final int userId;
+  final String identifier;
+  final String? name;
   @JsonKey(name: 'is_mandatory')
   final bool isMandatory;
   @JsonKey(name: 'target_amount')
@@ -29,7 +43,7 @@ class CreateContributionRequest {
     required this.title,
     required this.visibility,
     required this.targetAmount,
-    required this.beneficiaryUserIds,
+    required this.beneficiaries,
     this.description,
     this.requiresConfirmation = true,
     this.contributors = const [],
@@ -42,8 +56,7 @@ class CreateContributionRequest {
   final num targetAmount;
   @JsonKey(name: 'requires_confirmation')
   final bool requiresConfirmation;
-  @JsonKey(name: 'beneficiary_user_ids')
-  final List<int> beneficiaryUserIds;
+  final List<BeneficiaryInput> beneficiaries;
   final List<ContributorInput> contributors;
 
   Map<String, dynamic> toJson() => _$CreateContributionRequestToJson(this);

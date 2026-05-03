@@ -6,7 +6,7 @@ part 'contribution_resource.g.dart';
 @JsonSerializable()
 class ContributorEntry {
   const ContributorEntry({
-    required this.id,
+    this.id,
     required this.user,
     required this.isMandatory,
     this.targetAmount,
@@ -16,7 +16,7 @@ class ContributorEntry {
   factory ContributorEntry.fromJson(Map<String, dynamic> json) =>
       _$ContributorEntryFromJson(json);
 
-  final int id;
+  final int? id;
   final UserMini user;
   @JsonKey(name: 'is_mandatory')
   final bool isMandatory;

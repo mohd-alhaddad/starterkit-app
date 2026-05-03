@@ -12,6 +12,8 @@ import 'package:starterkit/src/core/widgets/widgets.dart';
 import 'package:starterkit/src/features/contributions/data/di/di.dart';
 import 'package:starterkit/src/features/contributions/data/models/contribution_resource.dart';
 import 'package:starterkit/src/features/contributions/presentation/providers/contribution_detail_provider.dart';
+import 'package:starterkit/src/features/contributions/presentation/widgets/qr_share_card.dart';
+import 'package:starterkit/src/core/network/error/failure.dart';
 
 @RoutePage()
 class ContributionDetailScreen extends ConsumerWidget {
@@ -30,13 +32,12 @@ class ContributionDetailScreen extends ConsumerWidget {
       ),
       child: asyncDetail.when(
         loading: () => Skeletonizer(child: _Skeleton()),
-        error: (e, _) => Center(
-          child: TextWidget(
-            e.toString(),
-            style: context.textStyles.bodyMdRegular14.copyWith(
-              color: context.colors.red600,
-            ),
-          ),
+        error: (e, _) => CustomErrorWidget(
+          errorMessage: e is Failure
+              ? e.errorMsg
+              : LocaleKeys.something_went_wrong.tr(),
+          retryButtonLabel: LocaleKeys.retry.tr(),
+          onRetry: () => ref.invalidate(contributionDetailProvider(contributionId)),
         ),
         data: (item) => _Content(item: item, ref: ref),
       ),
@@ -172,6 +173,17 @@ class _Content extends StatelessWidget {
             subtitle:
                 '${c.isMandatory ? LocaleKeys.mandatory.tr() : LocaleKeys.optional.tr()} • ${formatSar(c.paidAmount, localeCode: localeCode)}',
           ),
+        if (item.visibility == 'open' &&
+            item.qrCode != null &&
+            item.qrCode!.isNotEmpty) ...[
+          SizedBox(height: 16.h),
+          QrShareCard(
+            qrCode: item.qrCode!,
+            title: item.title,
+            targetAmount: num.tryParse(item.targetAmount.toString()) ?? 0,
+            description: item.description,
+          ),
+        ],
         SizedBox(height: 24.h),
         Row(
           children: [
@@ -181,14 +193,24 @@ class _Content extends StatelessWidget {
                   PaymentCreateRoute(contributionId: item.id),
                 ),
                 label: LocaleKeys.add_payment.tr(),
+                prefixIcon: Icon(
+                  Icons.payments_outlined,
+                  color: context.colors.white,
+                  size: 20.h,
+                ),
               ),
             ),
             if (item.iAmCreator && item.status == 'active') ...[
-              SizedBox(width: 8.h),
+              SizedBox(width: 8.w),
               Expanded(
                 child: ButtonBorderedWidget(
                   onPressed: () => _confirmClose(context),
                   label: LocaleKeys.close_contribution.tr(),
+                  prefixIcon: Icon(
+                    Icons.lock_outline_rounded,
+                    color: context.colors.primary500,
+                    size: 20.h,
+                  ),
                 ),
               ),
             ],

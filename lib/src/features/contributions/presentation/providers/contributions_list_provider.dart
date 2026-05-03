@@ -37,7 +37,7 @@ final contributionsFilterStateProvider =
 );
 
 final contributionsListProvider =
-    FutureProvider<PaginatedData<ContributionSummary>>((ref) async {
+    FutureProvider.autoDispose<PaginatedData<ContributionSummary>>((ref) async {
   final filter = ref.watch(contributionsFilterStateProvider);
   final repo = ref.watch(contributionsRepositoryProvider);
   final either = await repo.list(
