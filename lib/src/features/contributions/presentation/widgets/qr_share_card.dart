@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -41,25 +42,34 @@ class _QrShareCardState extends State<QrShareCard> {
     setState(() => _sharing = true);
     try {
       final png = await _captureQr();
-      if (png == null) return;
+      if (png == null) {
+        if (mounted) setState(() => _sharing = false);
+        return;
+      }
 
       final dir = await getTemporaryDirectory();
       final file = File('${dir.path}/contribution-${widget.qrCode}.png');
       await file.writeAsBytes(png);
 
-      await Share.shareXFiles(
-        [XFile(file.path, mimeType: 'image/png')],
-        text: _composeMessage(),
-        subject: widget.title,
+      // Hand off to the system share sheet but DON'T await its dismissal —
+      // on Android the future can stall indefinitely if the sheet is closed
+      // unexpectedly, leaving the button stuck in loading.
+      unawaited(
+        Share.shareXFiles(
+          [XFile(file.path, mimeType: 'image/png')],
+          text: _composeMessage(),
+          subject: widget.title,
+        ),
       );
-    } catch (_) {
-      if (!mounted) return;
-      OperationInfoModal.showError(
-        context,
-        subTitle: LocaleKeys.share_failed.tr(),
-      );
-    } finally {
       if (mounted) setState(() => _sharing = false);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _sharing = false);
+        OperationInfoModal.showError(
+          context,
+          subTitle: LocaleKeys.share_failed.tr(),
+        );
+      }
     }
   }
 

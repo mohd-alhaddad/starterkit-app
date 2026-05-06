@@ -35,12 +35,14 @@ class _AuthLoginScreenState extends ConsumerState<AuthLoginScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _submitting = true);
-    final either = await ref.read(loginControllerProvider.notifier).login(
-      LoginRequest(
-        identifier: _identifier.text.trim(),
-        password: _password.text,
-      ),
-    );
+    final either = await ref
+        .read(loginControllerProvider.notifier)
+        .login(
+          LoginRequest(
+            identifier: _identifier.text.trim(),
+            password: _password.text,
+          ),
+        );
     if (!mounted) return;
     setState(() => _submitting = false);
     if (either.isRight) {
@@ -59,9 +61,7 @@ class _AuthLoginScreenState extends ConsumerState<AuthLoginScreen> {
           builder: (context, constraints) => SingleChildScrollView(
             padding: EdgeInsetsDirectional.all(16.w),
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: constraints.maxHeight,
-              ),
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
               child: IntrinsicHeight(
                 child: Form(
                   key: _formKey,
@@ -77,69 +77,70 @@ class _AuthLoginScreenState extends ConsumerState<AuthLoginScreen> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                  TextWidget(
-                    LocaleKeys.login.tr(),
-                    style: context.textStyles.displayXLgBold20.copyWith(
-                      color: context.colors.grey900,
-                    ),
-                  ),
-                  SizedBox(height: 8.h),
-                  TextWidget(
-                    LocaleKeys.login_subtitle.tr(),
-                    style: context.textStyles.bodyMdRegular14.copyWith(
-                      color: context.colors.grey700,
-                    ),
-                  ),
-                  SizedBox(height: 16.h),
-                  TextFieldWidget(
-                    controller: _identifier,
-                    labelText: LocaleKeys.email_or_phone.tr(),
-                    keyboardType: TextInputType.emailAddress,
-                    prefixIcon: Icon(
-                      Icons.alternate_email_rounded,
-                      color: context.colors.grey700,
-                      size: 20.h,
-                    ),
-                    validator: (v) => (v ?? '').trim().isEmpty
-                        ? LocaleKeys.field_required.tr()
-                        : null,
-                  ),
-                  SizedBox(height: 12.h),
-                  PasswordFieldWidget(
-                    controller: _password,
-                    labelText: LocaleKeys.password.tr(),
-                    validator: (v) => (v ?? '').isEmpty
-                        ? LocaleKeys.field_required.tr()
-                        : null,
-                  ),
-                  SizedBox(height: 8.h),
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: TextButton(
-                      onPressed: () =>
-                          context.pushRoute(const ForgotPasswordRoute()),
-                      child: Text(LocaleKeys.forgot_password.tr()),
-                    ),
-                  ),
-                  SizedBox(height: 8.h),
-                  ButtonPrimaryWidget(
-                    onPressed: _submit,
-                    isLoading: _submitting,
-                    prefixIcon: Icon(
-                      Icons.login_rounded,
-                      color: context.colors.white,
-                      size: 20.h,
-                    ),
-                    label: LocaleKeys.login.tr(),
-                  ),
-                  SizedBox(height: 12.h),
-                  ButtonBorderedWidget(
-                    onPressed: () =>
-                        context.pushRoute(const AuthRegisterRoute()),
-                    label: LocaleKeys.register.tr(),
-                  ),
-                ],
-              ),
+                          TextWidget(
+                            LocaleKeys.login.tr(),
+                            style: context.textStyles.displayXLgBold20.copyWith(
+                              color: context.colors.grey900,
+                            ),
+                          ),
+                          SizedBox(height: 8.h),
+                          TextWidget(
+                            LocaleKeys.login_subtitle.tr(),
+                            style: context.textStyles.bodyMdRegular14.copyWith(
+                              color: context.colors.grey700,
+                            ),
+                          ),
+                          SizedBox(height: 16.h),
+                          TextFieldWidget(
+                            controller: _identifier,
+                            labelText: LocaleKeys.email_or_phone.tr(),
+                            keyboardType: TextInputType.emailAddress,
+                            prefixIcon: Icon(
+                              Icons.alternate_email_rounded,
+                              color: context.colors.grey700,
+                              size: 20.h,
+                            ),
+                            validator: (v) => (v ?? '').trim().isEmpty
+                                ? LocaleKeys.field_required.tr()
+                                : null,
+                          ),
+                          SizedBox(height: 12.h),
+                          PasswordFieldWidget(
+                            controller: _password,
+                            labelText: LocaleKeys.password.tr(),
+                            validator: (v) => (v ?? '').isEmpty
+                                ? LocaleKeys.field_required.tr()
+                                : null,
+                          ),
+                          SizedBox(height: 8.h),
+                          Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: TextButton(
+                              onPressed: () => context.pushRoute(
+                                const ForgotPasswordRoute(),
+                              ),
+                              child: Text(LocaleKeys.forgot_password.tr()),
+                            ),
+                          ),
+                          SizedBox(height: 8.h),
+                          ButtonPrimaryWidget(
+                            onPressed: _submit,
+                            isLoading: _submitting,
+                            prefixIcon: Icon(
+                              Icons.login_rounded,
+                              color: context.colors.white,
+                              size: 20.h,
+                            ),
+                            label: LocaleKeys.login.tr(),
+                          ),
+                          SizedBox(height: 12.h),
+                          ButtonBorderedWidget(
+                            onPressed: () =>
+                                context.pushRoute(const AuthRegisterRoute()),
+                            label: LocaleKeys.register.tr(),
+                          ),
+                        ],
+                      ),
                       SizedBox(height: 16.h),
                     ],
                   ),

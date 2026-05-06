@@ -356,5 +356,8 @@
   "appreciation_gold": "كرمُك يُلهم المجتمع كله 💛",
   "appreciation_silver": "رائع — أثرك يكبر يوماً بعد يوم 🌟",
   "appreciation_bronze": "كل مساهمة لها أثر. شكراً لك 🤍",
-  "appreciation_none": "تبرعك الأول يبدأ قصة تستحق أن تُروى ✨"
+  "appreciation_none": "تبرعك الأول يبدأ قصة تستحق أن تُروى ✨",
+  "qr_pick_from_gallery": "اختيار رمز من المعرض",
+  "qr_no_code_in_image": "لم يُعثر على رمز QR في الصورة المختارة",
+  "status_closed": "مغلقة"
 }

@@ -81,15 +81,64 @@ sealed class Either<L, R> {
     }
 
     final statusCode = exception.response?.statusCode;
-    
+
     // Extract error message from response or exception
     final errorMessage = _extractErrorMessage(exception, statusCode);
 
+    // Extract field-level validation errors if present
+    final fieldErrors = _extractFieldErrors(exception.response?.data);
+
+    // Build a multi-line message that includes the field errors so it shows
+    // up everywhere `failure.errorMsg` is rendered.
+    final composedMessage = (fieldErrors != null && fieldErrors.isNotEmpty)
+        ? _composeMessage(errorMessage, fieldErrors)
+        : errorMessage;
+
     return Failure(
       ResponseStatus.F,
-      errorMessage,
+      composedMessage,
       statusCode: statusCode,
+      errors: fieldErrors,
     );
+  }
+
+  /// Reads `errors: { field: [msg, ...] }` from the API response.
+  static Map<String, List<String>>? _extractFieldErrors(dynamic data) {
+    Map<String, dynamic>? map;
+    if (data is Map<String, dynamic>) {
+      map = data;
+    } else if (data is String) {
+      try {
+        final decoded = jsonDecode(data);
+        if (decoded is Map<String, dynamic>) map = decoded;
+      } catch (_) {/* not JSON */}
+    }
+    if (map == null) return null;
+    final raw = map['errors'];
+    if (raw is! Map) return null;
+    final out = <String, List<String>>{};
+    raw.forEach((key, value) {
+      if (value is List) {
+        out[key.toString()] =
+            value.map((e) => e?.toString() ?? '').where((s) => s.isNotEmpty).toList();
+      } else if (value is String && value.isNotEmpty) {
+        out[key.toString()] = [value];
+      }
+    });
+    return out.isEmpty ? null : out;
+  }
+
+  static String _composeMessage(
+    String topMessage,
+    Map<String, List<String>> errors,
+  ) {
+    final lines = <String>[topMessage];
+    for (final list in errors.values) {
+      for (final m in list) {
+        if (m.isNotEmpty) lines.add('• $m');
+      }
+    }
+    return lines.join('\n');
   }
 
   /// Determines if the exception is related to network connectivity

@@ -357,5 +357,8 @@ abstract class  LocaleKeys {
   static const appreciation_silver = 'appreciation_silver';
   static const appreciation_bronze = 'appreciation_bronze';
   static const appreciation_none = 'appreciation_none';
+  static const qr_pick_from_gallery = 'qr_pick_from_gallery';
+  static const qr_no_code_in_image = 'qr_no_code_in_image';
+  static const status_closed = 'status_closed';
 
 }

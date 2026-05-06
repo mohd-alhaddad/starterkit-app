@@ -46,7 +46,13 @@ class PaymentsRepository {
     File? evidence,
   }) async {
     final either = await Either.tryFailure(
-      () => _api.create(contributionId, amount, isAnonymous, note, evidence),
+      () => _api.create(
+        contributionId,
+        amount,
+        isAnonymous ? 1 : 0,
+        note,
+        evidence,
+      ),
     );
     if (either.isLeft) return Left(either.left);
     final r = either.right;

@@ -92,7 +92,7 @@ class _PaymentsApi implements PaymentsApi {
   Future<ApiResponse<PaymentResource>> create(
     int contributionId,
     num amount,
-    bool isAnonymous,
+    int isAnonymous,
     String? note,
     File? evidence,
   ) async {

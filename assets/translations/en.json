@@ -356,5 +356,8 @@
   "appreciation_gold": "Your generosity inspires the whole community 💛",
   "appreciation_silver": "Wonderful — your impact keeps growing 🌟",
   "appreciation_bronze": "Every contribution matters. Thank you 🤍",
-  "appreciation_none": "Your first gift starts a story worth telling ✨"
+  "appreciation_none": "Your first gift starts a story worth telling ✨",
+  "qr_pick_from_gallery": "Pick QR from gallery",
+  "qr_no_code_in_image": "No QR code found in the selected image",
+  "status_closed": "Closed"
 }

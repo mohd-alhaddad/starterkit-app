@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:starterkit/generated/codegen_loader.g.dart';
 import 'package:starterkit/src/core/extensions/extensions.dart';
 import 'package:starterkit/src/core/utils/currency_format.dart';
 import 'package:starterkit/src/core/widgets/widgets.dart';
@@ -140,8 +142,8 @@ class _StatusChip extends StatelessWidget {
         ? context.colors.grey500
         : (isOpen ? context.colors.primary500 : context.colors.yellow600);
     final label = isClosed
-        ? 'Closed'
-        : (isOpen ? 'Open' : 'Private');
+        ? LocaleKeys.status_closed.tr()
+        : (isOpen ? LocaleKeys.filter_open.tr() : LocaleKeys.filter_private.tr());
     return Container(
       padding: EdgeInsetsDirectional.symmetric(
         horizontal: context.spaces.spacing200,

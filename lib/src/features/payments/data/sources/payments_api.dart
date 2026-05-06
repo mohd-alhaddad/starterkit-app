@@ -26,7 +26,7 @@ abstract class PaymentsApi {
   Future<ApiResponse<PaymentResource>> create(
     @Path('id') int contributionId,
     @Part(name: 'amount') num amount,
-    @Part(name: 'is_anonymous') bool isAnonymous,
+    @Part(name: 'is_anonymous') int isAnonymous,
     @Part(name: 'note') String? note,
     @Part(name: 'evidence') File? evidence,
   );

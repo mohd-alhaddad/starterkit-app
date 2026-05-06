@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:starterkit/generated/codegen_loader.g.dart';
@@ -149,6 +150,55 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen>
     } catch (_) {/* ignore */}
   }
 
+  Future<void> _pickFromGallery() async {
+    if (_handled || _loading) return;
+    setState(() => _loading = true);
+    try {
+      final picker = ImagePicker();
+      final picked = await picker.pickImage(source: ImageSource.gallery);
+      if (picked == null) {
+        if (mounted) setState(() => _loading = false);
+        return;
+      }
+
+      // Build a controller just for image analysis if the camera one isn't
+      // available (e.g. permission denied).
+      final controller = _scannerController ?? MobileScannerController();
+      final result = await controller.analyzeImage(picked.path);
+      if (_scannerController == null) {
+        await controller.dispose();
+      }
+
+      if (!mounted) return;
+      setState(() => _loading = false);
+
+      final value = _firstNonEmptyBarcode(result?.barcodes ?? const []);
+      if (value == null) {
+        OperationInfoModal.showError(
+          context,
+          subTitle: LocaleKeys.qr_no_code_in_image.tr(),
+        );
+        return;
+      }
+      await _resolve(value);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      OperationInfoModal.showError(
+        context,
+        subTitle: LocaleKeys.qr_no_code_in_image.tr(),
+      );
+    }
+  }
+
+  String? _firstNonEmptyBarcode(List<Barcode> barcodes) {
+    for (final b in barcodes) {
+      final v = b.rawValue;
+      if (v != null && v.trim().isNotEmpty) return v;
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
@@ -169,6 +219,18 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen>
               SizedBox(height: 12.h),
               if (_scannerController != null && !_permissionDenied)
                 _buildCameraControls(context),
+              SizedBox(height: 12.h),
+              OutlinedButton.icon(
+                onPressed: _loading ? null : _pickFromGallery,
+                icon: Icon(Icons.image_outlined, size: 20.h),
+                label: Text(LocaleKeys.qr_pick_from_gallery.tr()),
+                style: OutlinedButton.styleFrom(
+                  padding: EdgeInsetsDirectional.symmetric(vertical: 14.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.all(context.corners.full),
+                  ),
+                ),
+              ),
               SizedBox(height: 12.h),
               TextWidget(
                 LocaleKeys.qr_manual_hint.tr(),
