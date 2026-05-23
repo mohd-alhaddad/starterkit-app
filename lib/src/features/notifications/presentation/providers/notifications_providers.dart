@@ -1,9 +1,9 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:starterkit/src/core/di/injection_container.dart';
-import 'package:starterkit/src/core/models/paginated_data.dart';
-import 'package:starterkit/src/features/notifications/data/models/notification_resource.dart';
-import 'package:starterkit/src/features/notifications/data/repositories/notifications_repository.dart';
-import 'package:starterkit/src/features/notifications/data/sources/notifications_api.dart';
+﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:starterkit_mobile/src/core/di/injection_container.dart';
+import 'package:starterkit_mobile/src/core/models/paginated_data.dart';
+import 'package:starterkit_mobile/src/features/notifications/data/models/notification_resource.dart';
+import 'package:starterkit_mobile/src/features/notifications/data/repositories/notifications_repository.dart';
+import 'package:starterkit_mobile/src/features/notifications/data/sources/notifications_api.dart';
 
 final notificationsApiProvider = Provider<NotificationsApi>(
   (ref) => NotificationsApi(ref.watch(dioClientProvider)),

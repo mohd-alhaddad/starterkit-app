@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:starterkit/src/config/themes/app_theme.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:starterkit_mobile/src/config/themes/app_theme.dart';
 
 class AppDesignSystem extends StatelessWidget {
   const AppDesignSystem({

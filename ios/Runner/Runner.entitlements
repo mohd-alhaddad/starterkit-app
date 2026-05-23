@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <!-- Universal links — Apple requires this entitlement + a matching
+         apple-app-site-association file at:
+           https://starterkit.example.com/.well-known/apple-app-site-association
+         Replace `starterkit.example.com` with your real domain, then add the
+         entitlement to the Runner target in Xcode (Signing & Capabilities ->
+         Associated Domains -> "applinks:starterkit.example.com"). -->
+    <key>com.apple.developer.associated-domains</key>
+    <array>
+      <string>applinks:starterkit.example.com</string>
+    </array>
+  </dict>
+</plist>

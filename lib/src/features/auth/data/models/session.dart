@@ -1,6 +1,6 @@
-import 'package:json_annotation/json_annotation.dart';
-import 'package:starterkit/src/features/auth/data/models/jwt.dart';
-import 'package:starterkit/src/features/auth/data/models/user.dart';
+﻿import 'package:json_annotation/json_annotation.dart';
+import 'package:starterkit_mobile/src/features/auth/data/models/jwt.dart';
+import 'package:starterkit_mobile/src/features/auth/data/models/user.dart';
 
 part 'session.g.dart';
 

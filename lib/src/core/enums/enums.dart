@@ -1,4 +1,4 @@
-import 'package:starterkit/src/core/extensions/extensions.dart';
+﻿import 'package:starterkit_mobile/src/core/extensions/extensions.dart';
 
 enum Breakpoint { desktop, tablet, mobile }
 

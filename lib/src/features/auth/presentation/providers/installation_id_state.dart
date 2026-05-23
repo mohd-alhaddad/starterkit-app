@@ -1,4 +1,4 @@
-import 'package:starterkit/src/features/auth/data/di/di.dart';
+﻿import 'package:starterkit_mobile/src/features/auth/data/di/di.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'installation_id_state.g.dart';

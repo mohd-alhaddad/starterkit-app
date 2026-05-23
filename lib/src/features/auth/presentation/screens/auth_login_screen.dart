@@ -3,13 +3,14 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:starterkit/gen/assets.gen.dart';
-import 'package:starterkit/generated/codegen_loader.g.dart';
-import 'package:starterkit/src/config/app_router.gr.dart';
-import 'package:starterkit/src/core/extensions/extensions.dart';
-import 'package:starterkit/src/core/widgets/widgets.dart';
-import 'package:starterkit/src/features/auth/domain/entities/requests.dart';
-import 'package:starterkit/src/features/auth/presentation/providers/login_controller.dart';
+import 'package:starterkit_mobile/gen/assets.gen.dart';
+import 'package:starterkit_mobile/generated/codegen_loader.g.dart';
+import 'package:starterkit_mobile/src/config/app_router.gr.dart';
+import 'package:starterkit_mobile/src/core/extensions/extensions.dart';
+import 'package:starterkit_mobile/src/core/models/form_errors.dart';
+import 'package:starterkit_mobile/src/core/widgets/widgets.dart';
+import 'package:starterkit_mobile/src/features/auth/domain/entities/requests.dart';
+import 'package:starterkit_mobile/src/features/auth/presentation/providers/login_controller.dart';
 
 @RoutePage()
 class AuthLoginScreen extends ConsumerStatefulWidget {
@@ -24,6 +25,7 @@ class _AuthLoginScreenState extends ConsumerState<AuthLoginScreen> {
   final _identifier = TextEditingController();
   final _password = TextEditingController();
   bool _submitting = false;
+  FormErrors _errors = FormErrors.empty;
 
   @override
   void dispose() {
@@ -34,7 +36,10 @@ class _AuthLoginScreenState extends ConsumerState<AuthLoginScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    setState(() => _submitting = true);
+    setState(() {
+      _submitting = true;
+      _errors = FormErrors.empty;
+    });
     final either = await ref
         .read(loginControllerProvider.notifier)
         .login(
@@ -48,7 +53,9 @@ class _AuthLoginScreenState extends ConsumerState<AuthLoginScreen> {
     if (either.isRight) {
       context.replaceAllX([const AppShellRoute()]);
     } else {
-      OperationInfoModal.showError(context, subTitle: either.left.errorMsg);
+      // Backend validation map → banner + per-field hints below. No modal
+      // for 4xx: the inline messages are the affordance.
+      setState(() => _errors = FormErrors.fromFailure(either.left));
     }
   }
 
@@ -91,6 +98,7 @@ class _AuthLoginScreenState extends ConsumerState<AuthLoginScreen> {
                             ),
                           ),
                           SizedBox(height: 16.h),
+                          ApiErrorBanner(errors: _errors),
                           TextFieldWidget(
                             controller: _identifier,
                             labelText: LocaleKeys.email_or_phone.tr(),
@@ -104,6 +112,10 @@ class _AuthLoginScreenState extends ConsumerState<AuthLoginScreen> {
                                 ? LocaleKeys.field_required.tr()
                                 : null,
                           ),
+                          FieldErrorText(
+                            name: 'identifier',
+                            errors: _errors,
+                          ),
                           SizedBox(height: 12.h),
                           PasswordFieldWidget(
                             controller: _password,
@@ -111,6 +123,10 @@ class _AuthLoginScreenState extends ConsumerState<AuthLoginScreen> {
                             validator: (v) => (v ?? '').isEmpty
                                 ? LocaleKeys.field_required.tr()
                                 : null,
+                          ),
+                          FieldErrorText(
+                            name: 'password',
+                            errors: _errors,
                           ),
                           SizedBox(height: 8.h),
                           Align(
@@ -123,7 +139,8 @@ class _AuthLoginScreenState extends ConsumerState<AuthLoginScreen> {
                             ),
                           ),
                           SizedBox(height: 8.h),
-                          ButtonPrimaryWidget(
+                          RateLimitedSubmitButton(
+                            errors: _errors,
                             onPressed: _submit,
                             isLoading: _submitting,
                             prefixIcon: Icon(

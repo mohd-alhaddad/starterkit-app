@@ -9,10 +9,10 @@ part of 'notification_resource.dart';
 NotificationResource _$NotificationResourceFromJson(
   Map<String, dynamic> json,
 ) => NotificationResource(
-  id: json['id'] as String,
-  type: json['type'] as String,
-  payload: json['data'] as Map<String, dynamic>,
-  createdAt: json['created_at'] as String,
+  id: (json['id'] as String?) ?? '',
+  type: (json['type'] as String?) ?? '',
+  payload: (json['data'] as Map<String, dynamic>?) ?? const {},
+  createdAt: (json['created_at'] as String?) ?? '',
   readAt: json['read_at'] as String?,
 );
 

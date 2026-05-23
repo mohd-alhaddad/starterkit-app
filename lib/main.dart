@@ -1,12 +1,12 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
-import 'package:starterkit/screen_util_init_app.dart';
-import 'package:starterkit/src/core/di/injection_container.dart';
-import 'package:starterkit/src/core/services/local_notification_service.dart';
+import 'package:starterkit_mobile/screen_util_init_app.dart';
+import 'package:starterkit_mobile/src/core/di/injection_container.dart';
+import 'package:starterkit_mobile/src/core/services/local_notification_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 

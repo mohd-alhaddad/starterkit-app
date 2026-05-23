@@ -1,8 +1,8 @@
-import 'package:starterkit/src/core/di/injection_container.dart';
-import 'package:starterkit/src/features/auth/data/local/auth_local_secure_storage.dart';
-import 'package:starterkit/src/features/auth/data/local/auth_local_storage.dart';
-import 'package:starterkit/src/features/auth/data/repositories/auth_repository.dart';
-import 'package:starterkit/src/features/auth/data/sources/auth_api.dart';
+﻿import 'package:starterkit_mobile/src/core/di/injection_container.dart';
+import 'package:starterkit_mobile/src/features/auth/data/local/auth_local_secure_storage.dart';
+import 'package:starterkit_mobile/src/features/auth/data/local/auth_local_storage.dart';
+import 'package:starterkit_mobile/src/features/auth/data/repositories/auth_repository.dart';
+import 'package:starterkit_mobile/src/features/auth/data/sources/auth_api.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'di.g.dart';

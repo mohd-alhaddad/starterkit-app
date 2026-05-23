@@ -1,7 +1,7 @@
-import 'package:easy_localization/easy_localization.dart';
+﻿import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:starterkit/src/config/app_router.dart';
-import 'package:starterkit/src/features/auth/presentation/providers/session_state.dart';
+import 'package:starterkit_mobile/src/config/app_router.dart';
+import 'package:starterkit_mobile/src/features/auth/presentation/providers/session_state.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'language_state.g.dart';

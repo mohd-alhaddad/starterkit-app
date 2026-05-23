@@ -10,6 +10,7 @@ Map<String, dynamic> _$LoginRequestToJson(LoginRequest instance) =>
     <String, dynamic>{
       'identifier': instance.identifier,
       'password': instance.password,
+      'remember': instance.remember,
     };
 
 Map<String, dynamic> _$RegisterRequestToJson(RegisterRequest instance) =>
@@ -19,6 +20,7 @@ Map<String, dynamic> _$RegisterRequestToJson(RegisterRequest instance) =>
       'phone': instance.phone,
       'password': instance.password,
       'password_confirmation': instance.passwordConfirmation,
+      'remember': instance.remember,
     };
 
 Map<String, dynamic> _$RefreshTokenRequestToJson(
@@ -38,12 +40,20 @@ Map<String, dynamic> _$ResetPasswordRequestToJson(
   'password_confirmation': instance.passwordConfirmation,
 };
 
-Map<String, dynamic> _$UpdateMeRequestToJson(UpdateMeRequest instance) =>
-    <String, dynamic>{
-      'name': ?instance.name,
-      'phone': ?instance.phone,
-      'hide_ranking': ?instance.hideRanking,
-      'hide_payments_on_open': ?instance.hidePaymentsOnOpen,
-      'notify_in_app': ?instance.notifyInApp,
-      'notify_external': ?instance.notifyExternal,
-    };
+Map<String, dynamic> _$UpdateMeRequestToJson(UpdateMeRequest instance) {
+  final val = <String, dynamic>{};
+  void writeNotNull(String key, dynamic value) {
+    if (value != null) val[key] = value;
+  }
+  writeNotNull('name', instance.name);
+  writeNotNull('phone', instance.phone);
+  return val;
+}
+
+Map<String, dynamic> _$ChangePasswordRequestToJson(
+  ChangePasswordRequest instance,
+) => <String, dynamic>{
+  'current_password': instance.currentPassword,
+  'password': instance.password,
+  'password_confirmation': instance.passwordConfirmation,
+};

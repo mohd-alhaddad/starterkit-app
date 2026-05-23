@@ -1,8 +1,8 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 
-import 'package:starterkit/src/core/local/local_secure_storage.dart';
-import 'package:starterkit/src/core/utils/global_function.dart';
-import 'package:starterkit/src/features/auth/data/models/session.dart';
+import 'package:starterkit_mobile/src/core/local/local_secure_storage.dart';
+import 'package:starterkit_mobile/src/core/utils/global_function.dart';
+import 'package:starterkit_mobile/src/features/auth/data/models/session.dart';
 
 /// A class for local storage of authentication data.
 ///

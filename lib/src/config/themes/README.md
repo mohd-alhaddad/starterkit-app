@@ -1,4 +1,4 @@
-# Design system — colors
+﻿# Design system — colors
 
 This document describes where color tokens live, what they are for, and how to change them safely.
 
@@ -18,10 +18,10 @@ The app constructs a single `AppTheme()` in `lib/app.dart` and passes it into `A
 
 Prefer **semantic** tokens when they fit (`textPrimary`, `fillColor`, `borderBaseTertiary`). Use **scale** tokens (`primary500`, `grey200`, `red600`) for components that need a specific step (chips, charts, badges).
 
-Import the barrel that exports `BuildContext` extensions (your feature likely already imports `package:starterkit/src/core/extensions/extensions.dart` or a path that re-exports it):
+Import the barrel that exports `BuildContext` extensions (your feature likely already imports `package:starterkit_mobile/src/core/extensions/extensions.dart` or a path that re-exports it):
 
 ```dart
-import 'package:starterkit/src/core/extensions/extensions.dart';
+import 'package:starterkit_mobile/src/core/extensions/extensions.dart';
 
 // In build():
 color: context.colors.textPrimary,

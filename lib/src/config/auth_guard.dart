@@ -1,7 +1,7 @@
-import 'package:auto_route/auto_route.dart';
+﻿import 'package:auto_route/auto_route.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:starterkit/src/config/app_router.gr.dart';
-import 'package:starterkit/src/features/auth/presentation/providers/session_state.dart';
+import 'package:starterkit_mobile/src/config/app_router.gr.dart';
+import 'package:starterkit_mobile/src/features/auth/presentation/providers/session_state.dart';
 
 class AuthGuard extends AutoRouteGuard {
   AuthGuard(this.ref);

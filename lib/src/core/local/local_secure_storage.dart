@@ -1,7 +1,7 @@
-import 'package:encrypt/encrypt.dart';
+﻿import 'package:encrypt/encrypt.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:starterkit/src/core/local/local_storage.dart';
-import 'package:starterkit/src/core/services/encryption/encryption_service.dart';
+import 'package:starterkit_mobile/src/core/local/local_storage.dart';
+import 'package:starterkit_mobile/src/core/services/encryption/encryption_service.dart';
 
 class LocalSecureStorage {
   LocalSecureStorage({

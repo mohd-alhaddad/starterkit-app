@@ -3,11 +3,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:starterkit/generated/codegen_loader.g.dart';
-import 'package:starterkit/src/core/extensions/extensions.dart';
-import 'package:starterkit/src/core/widgets/widgets.dart';
-import 'package:starterkit/src/features/auth/data/di/di.dart';
-import 'package:starterkit/src/features/auth/domain/entities/requests.dart';
+import 'package:starterkit_mobile/generated/codegen_loader.g.dart';
+import 'package:starterkit_mobile/src/core/extensions/extensions.dart';
+import 'package:starterkit_mobile/src/core/models/form_errors.dart';
+import 'package:starterkit_mobile/src/core/widgets/widgets.dart';
+import 'package:starterkit_mobile/src/features/auth/data/di/di.dart';
+import 'package:starterkit_mobile/src/features/auth/domain/entities/requests.dart';
 
 @RoutePage()
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
@@ -21,6 +22,7 @@ class ForgotPasswordScreen extends ConsumerStatefulWidget {
 class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   final _email = TextEditingController();
   bool _submitting = false;
+  FormErrors _errors = FormErrors.empty;
 
   @override
   void dispose() {
@@ -29,27 +31,32 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   }
 
   Future<void> _submit() async {
-    setState(() => _submitting = true);
+    setState(() {
+      _submitting = true;
+      _errors = FormErrors.empty;
+    });
     final repo = ref.read(authRepositoryProvider);
     final either = await repo.forgotPassword(
       ForgotPasswordRequest(email: _email.text.trim()),
     );
     if (!mounted) return;
     setState(() => _submitting = false);
-    if (either.isRight && either.right.success) {
-      OperationInfoModal.showSuccess(
-        context,
-        subTitle: LocaleKeys.reset_email_sent.tr(),
-        onPressed: () => context
-          ..popX()
-          ..popX(),
-      );
-    } else {
-      final msg = either.isRight
-          ? either.right.message
-          : either.left.errorMsg;
-      OperationInfoModal.showError(context, subTitle: msg);
+
+    if (either.isLeft) {
+      setState(() => _errors = FormErrors.fromFailure(either.left));
+      return;
     }
+    final response = either.right;
+    if (!response.success) {
+      // Repo returns Right(ApiResponse) even on logical failures (the call
+      // itself succeeded with success=false). Surface via the banner.
+      setState(() => _errors = FormErrors.fromResponse(response));
+      return;
+    }
+    showInfoSnack(context, LocaleKeys.reset_email_sent.tr());
+    // Pop back to login — the snackbar persists across the pop because
+    // ScaffoldMessenger lives at the app level.
+    context.popX();
   }
 
   @override
@@ -64,6 +71,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         child: SingleChildScrollView(
           padding: EdgeInsetsDirectional.all(context.spaces.spacing400),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               TextWidget(
                 LocaleKeys.forgot_password_subtitle.tr(),
@@ -73,6 +81,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: 16.h),
+              ApiErrorBanner(errors: _errors),
               TextFieldWidget(
                 controller: _email,
                 labelText: LocaleKeys.email.tr(),
@@ -83,8 +92,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   size: 20.h,
                 ),
               ),
+              FieldErrorText(name: 'email', errors: _errors),
               SizedBox(height: 24.h),
-              ButtonPrimaryWidget(
+              RateLimitedSubmitButton(
+                errors: _errors,
                 onPressed: _submit,
                 isLoading: _submitting,
                 prefixIcon: Icon(

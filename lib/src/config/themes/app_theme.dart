@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:starterkit/gen/fonts.gen.dart';
+import 'package:starterkit_mobile/gen/fonts.gen.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 part 'colors/app_colors.dart';
@@ -9,6 +9,8 @@ part 'colors/app_colors.dart';
 part 'colors/base_colors.dart';
 
 part 'colors/light_theme_colors.dart';
+
+part 'colors/dark_theme_colors.dart';
 
 part 'corners/app_corners.dart';
 
@@ -19,6 +21,8 @@ part 'corners/mobile_corners.dart';
 part 'gradients/base_gradients.dart';
 
 part 'gradients/light_theme_gradients.dart';
+
+part 'gradients/dark_theme_gradients.dart';
 
 part 'spaces/app_spaces.dart';
 
@@ -32,15 +36,28 @@ part 'text_styles/mobile_text_style.dart';
 
 @immutable
 class AppTheme {
-  AppTheme() {
+  /// [brightness] picks which palette + gradients to mount. Pass
+  /// `Brightness.light` (default) or `Brightness.dark`.
+  AppTheme({Brightness brightness = Brightness.light}) {
     initializeDateFormatting();
     textStyle = _MobileTextStyle();
-    colors = _LightThemeColors();
-    lightBrightness = true;
-    gradients = _LightThemeGradients();
+    if (brightness == Brightness.dark) {
+      colors = _DarkThemeColors();
+      gradients = _DarkThemeGradients();
+      lightBrightness = false;
+    } else {
+      colors = _LightThemeColors();
+      gradients = _LightThemeGradients();
+      lightBrightness = true;
+    }
     corners = _MobileCorners();
     spaces = _MobileSpaces();
+    _brightness = brightness;
   }
+
+  /// Convenience aliases so call sites read clearly.
+  factory AppTheme.light() => AppTheme(brightness: Brightness.light);
+  factory AppTheme.dark() => AppTheme(brightness: Brightness.dark);
 
   late final BaseTextStyle textStyle;
   late final BaseColors colors;
@@ -48,11 +65,17 @@ class AppTheme {
   late final BaseCorners corners;
   late final BaseSpaces spaces;
   late final bool lightBrightness;
+  late final Brightness _brightness;
 
   ThemeData get themeData => ThemeData(
     fontFamily: FontFamily.expoArabic,
-    brightness: Brightness.light,
-    scaffoldBackgroundColor: colors.white,
+    brightness: _brightness,
+    // Scaffold sits one notch darker than `colors.white` (which is the
+    // elevated-card color) in dark mode, giving free elevation hints
+    // without per-widget tweaks. Light mode keeps a pure-white scaffold.
+    scaffoldBackgroundColor: _brightness == Brightness.dark
+        ? const Color(0xFF0F0F11)
+        : colors.white,
     bottomSheetTheme: BottomSheetThemeData(backgroundColor: colors.grey50),
     extensions: [
       SkeletonizerConfigData(
@@ -69,7 +92,7 @@ class AppTheme {
     ],
     colorScheme: ColorScheme.fromSeed(
       seedColor: colors.primary500,
-      brightness: Brightness.light,
+      brightness: _brightness,
       primary: colors.primary500,
       onPrimary: colors.white,
       secondary: colors.primary600,

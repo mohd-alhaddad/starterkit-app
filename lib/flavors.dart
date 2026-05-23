@@ -12,11 +12,11 @@ class F {
   static String get title {
     switch (appFlavor) {
       case Flavor.development:
-        return '[DEV] Olfa';
+        return '[DEV] StarterKit';
       case Flavor.staging:
-        return '[STAGING] Olfa';
+        return '[STAGING] StarterKit';
       case Flavor.production:
-        return 'Olfa';
+        return 'StarterKit';
     }
   }
 

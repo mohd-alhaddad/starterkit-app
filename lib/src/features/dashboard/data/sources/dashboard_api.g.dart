@@ -20,7 +20,7 @@ class _DashboardApi implements DashboardApi {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<ApiResponse<DashboardData>> getDashboard() async {
+  Future<ApiResponse<DashboardData>> getSummary() async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
@@ -29,7 +29,7 @@ class _DashboardApi implements DashboardApi {
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            'me/dashboard',
+            'dashboard/summary',
             queryParameters: queryParameters,
             data: _data,
           )

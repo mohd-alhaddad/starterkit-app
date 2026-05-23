@@ -1,6 +1,6 @@
-import 'package:easy_localization/easy_localization.dart';
+﻿import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
-import 'package:starterkit/generated/codegen_loader.g.dart';
+import 'package:starterkit_mobile/generated/codegen_loader.g.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:local_auth_android/local_auth_android.dart';
 import 'package:local_auth_darwin/local_auth_darwin.dart';

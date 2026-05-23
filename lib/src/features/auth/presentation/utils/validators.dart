@@ -1,5 +1,5 @@
-import 'package:easy_localization/easy_localization.dart';
-import 'package:starterkit/generated/codegen_loader.g.dart';
+﻿import 'package:easy_localization/easy_localization.dart';
+import 'package:starterkit_mobile/generated/codegen_loader.g.dart';
 
 class AuthValidators {
   static String? validatePhoneNumber(String? value) {

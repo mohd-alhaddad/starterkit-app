@@ -1,16 +1,17 @@
-import 'package:auto_route/auto_route.dart';
+﻿import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:starterkit/gen/assets.gen.dart';
-import 'package:starterkit/src/config/app_router.gr.dart';
-import 'package:starterkit/src/core/di/injection_container.dart';
-import 'package:starterkit/src/core/providers/connectivity_provider.dart';
-import 'package:starterkit/src/core/services/local_notification_service.dart';
-import 'package:starterkit/src/core/utils/global_function.dart';
-import 'package:starterkit/src/core/widgets/widgets.dart';
-import 'package:starterkit/src/features/auth/presentation/providers/installation_id_state.dart';
-import 'package:starterkit/src/features/auth/presentation/providers/session_state.dart';
+import 'package:starterkit_mobile/gen/assets.gen.dart';
+import 'package:starterkit_mobile/src/config/app_router.gr.dart';
+import 'package:starterkit_mobile/src/core/di/injection_container.dart';
+import 'package:starterkit_mobile/src/core/providers/connectivity_provider.dart';
+import 'package:starterkit_mobile/src/core/services/local_notification_service.dart';
+import 'package:starterkit_mobile/src/core/utils/global_function.dart';
+import 'package:starterkit_mobile/src/core/widgets/widgets.dart';
+import 'package:starterkit_mobile/src/features/auth/presentation/providers/installation_id_state.dart';
+import 'package:starterkit_mobile/src/features/auth/presentation/providers/session_state.dart';
+import 'package:starterkit_mobile/src/features/onboarding/onboarding_keys.dart';
 
 @RoutePage()
 class SplashScreen extends ConsumerStatefulWidget {
@@ -36,7 +37,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
   Future<void> _init() async {
     await ref.read(installationIdStateProvider.future);
-    await ref.read(localStorageProvider).init();
+    final storage = ref.read(localStorageProvider);
+    await storage.init();
 
     await Future.wait([
       tryCatch(() => ref.read(sessionStateProvider.notifier).startUpApp()),
@@ -47,10 +49,21 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     ref.read(connectivityStatusProvider);
     await Future<void>.delayed(const Duration(milliseconds: 700));
     if (!mounted) return;
+
     final hasSession = ref.read(sessionStateProvider) != null;
-    context.replaceRoute(
-      hasSession ? const AppShellRoute() : const AuthLoginRoute(),
-    );
+    final seenOnboarding = storage.getBool(kSeenOnboardingFlag) ?? false;
+
+    // Routing priority:
+    //   1. Already logged in?    → app shell
+    //   2. First launch ever?    → onboarding (which then routes to login)
+    //   3. Cold launch, signed out → login
+    if (hasSession) {
+      context.replaceRoute(const AppShellRoute());
+    } else if (!seenOnboarding) {
+      context.replaceRoute(const OnboardingRoute());
+    } else {
+      context.replaceRoute(const AuthLoginRoute());
+    }
   }
 
   @override

@@ -1,6 +1,6 @@
-import 'package:starterkit/src/core/di/injection_container.dart';
-import 'package:starterkit/src/core/enums/enums.dart';
-import 'package:starterkit/src/core/extensions/extensions.dart';
+﻿import 'package:starterkit_mobile/src/core/di/injection_container.dart';
+import 'package:starterkit_mobile/src/core/enums/enums.dart';
+import 'package:starterkit_mobile/src/core/extensions/extensions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'theme_notifier.g.dart';

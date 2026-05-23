@@ -1,8 +1,8 @@
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:starterkit/src/features/auth/data/di/di.dart';
-import 'package:starterkit/src/features/auth/data/models/jwt.dart';
-import 'package:starterkit/src/features/auth/data/models/session.dart';
-import 'package:starterkit/src/features/auth/data/models/user.dart';
+﻿import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:starterkit_mobile/src/features/auth/data/di/di.dart';
+import 'package:starterkit_mobile/src/features/auth/data/models/jwt.dart';
+import 'package:starterkit_mobile/src/features/auth/data/models/session.dart';
+import 'package:starterkit_mobile/src/features/auth/data/models/user.dart';
 
 part 'session_state.g.dart';
 

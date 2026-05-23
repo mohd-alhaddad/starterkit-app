@@ -1,5 +1,5 @@
-name: starterkit
-description: "Community contribution and support management."
+name: starterkit_mobile
+description: "Mobile starter kit — Flutter + Riverpod + Retrofit, paired with starterkit-api."
 publish_to: "none"
 version: 1.0.0+1
 
@@ -102,6 +102,11 @@ dev_dependencies:
   # Flavor Setup
   flutter_flavorizr: ^2.4.1
 
+  # Splash screen generator. Run `dart run flutter_native_splash:create`
+  # after editing the `flutter_native_splash:` block below to (re)generate
+  # the platform-native splash assets.
+  flutter_native_splash: ^2.4.1
+
 flutter:
   uses-material-design: true
 
@@ -132,3 +137,21 @@ flutter_gen:
   assets:
     outputs:
       class_name: Assets
+
+# Native splash screen. To regenerate after editing this block:
+#   dart run flutter_native_splash:create
+# Drop your brand image at assets/images/logo.png (1024×1024 recommended,
+# transparent background) — or comment `image:` out to get a solid color.
+flutter_native_splash:
+  color: "#FFFFFF"
+  color_dark: "#121212"
+  image: assets/images/logo.png
+  image_dark: assets/images/logo.png
+  android_12:
+    color: "#FFFFFF"
+    color_dark: "#121212"
+    image: assets/images/logo.png
+    image_dark: assets/images/logo.png
+  android: true
+  ios: true
+  # web: false  # web target isn't enabled in this kit

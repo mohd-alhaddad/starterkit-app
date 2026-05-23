@@ -4,41 +4,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import 'package:starterkit/generated/codegen_loader.g.dart';
-import 'package:starterkit/src/config/app_router.gr.dart';
-import 'package:starterkit/src/core/extensions/extensions.dart';
-import 'package:starterkit/src/core/utils/currency_format.dart';
-import 'package:starterkit/src/core/widgets/widgets.dart';
-import 'package:starterkit/src/features/contributions/data/models/contribution_summary.dart';
-import 'package:starterkit/src/features/dashboard/data/models/dashboard_data.dart';
-import 'package:starterkit/src/features/dashboard/presentation/providers/dashboard_provider.dart';
-import 'package:starterkit/src/features/dashboard/presentation/widgets/contribution_card.dart';
-import 'package:starterkit/src/features/dashboard/presentation/widgets/ranking_badge.dart';
-import 'package:starterkit/src/features/notifications/presentation/providers/notifications_providers.dart';
+import 'package:starterkit_mobile/generated/codegen_loader.g.dart';
+import 'package:starterkit_mobile/src/config/app_router.gr.dart';
+import 'package:starterkit_mobile/src/core/extensions/extensions.dart';
+import 'package:starterkit_mobile/src/core/widgets/widgets.dart';
+import 'package:starterkit_mobile/src/features/auth/presentation/providers/session_state.dart';
+import 'package:starterkit_mobile/src/features/dashboard/data/models/dashboard_data.dart';
+import 'package:starterkit_mobile/src/features/dashboard/presentation/providers/dashboard_provider.dart';
+import 'package:starterkit_mobile/src/features/notifications/presentation/providers/notifications_providers.dart';
 
 @RoutePage()
-class DashboardTabScreen extends ConsumerStatefulWidget {
+class DashboardTabScreen extends ConsumerWidget {
   const DashboardTabScreen({super.key});
 
   @override
-  ConsumerState<DashboardTabScreen> createState() => _DashboardTabScreenState();
-}
-
-class _DashboardTabScreenState extends ConsumerState<DashboardTabScreen>
-    with SingleTickerProviderStateMixin {
-  late final TabController _tabController = TabController(
-    length: 2,
-    vsync: this,
-  );
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final asyncDashboard = ref.watch(dashboardProvider);
     return AppScaffold(
       child: RefreshIndicator(
@@ -49,10 +29,9 @@ class _DashboardTabScreenState extends ConsumerState<DashboardTabScreen>
             message: e.toString(),
             onRetry: () => ref.invalidate(dashboardProvider),
           ),
-          data: (data) => _buildContent(data),
+          data: _buildContent,
         ),
       ),
-      footer: _ActionsFab(),
     );
   }
 
@@ -61,12 +40,13 @@ class _DashboardTabScreenState extends ConsumerState<DashboardTabScreen>
       child: ListView(
         padding: EdgeInsetsDirectional.all(16),
         children: [
-          SizedBox(height: 180.h),
+          SizedBox(height: 24.h),
+          Container(height: 60.h, color: Colors.grey[100]),
           SizedBox(height: 16.h),
-          for (var i = 0; i < 3; i++)
+          for (var i = 0; i < 4; i++)
             Container(
-              margin: EdgeInsets.symmetric(vertical: 8.h),
-              height: 80.h,
+              margin: EdgeInsets.symmetric(vertical: 6.h),
+              height: 70.h,
               color: Colors.grey[100],
             ),
         ],
@@ -75,39 +55,40 @@ class _DashboardTabScreenState extends ConsumerState<DashboardTabScreen>
   }
 
   Widget _buildContent(DashboardData data) {
-    final localeCode = contextLocaleCode();
     return ListView(
-      padding: EdgeInsetsDirectional.fromSTEB(
-        context.spaces.spacing400,
-        context.spaces.spacing400,
-        context.spaces.spacing400,
-        context.spaces.spacing800,
-      ),
+      padding: EdgeInsetsDirectional.fromSTEB(16, 16, 16, 32),
       children: [
-        _Header(name: data.user.name),
+        const _Header(),
+        SizedBox(height: 16.h),
+        _TotalsGrid(totals: data.totals),
+        SizedBox(height: 16.h),
+        const _BrowseItemsCard(),
         SizedBox(height: 24.h),
-        _RankingHero(data: data),
-        SizedBox(height: 20.h),
-        _StatsRow(stats: data.stats, localeCode: localeCode),
+        _SectionTitle(LocaleKeys.recent_users.tr()),
+        SizedBox(height: 8.h),
+        if (data.recentUsers.isEmpty)
+          _Empty(message: LocaleKeys.no_data.tr())
+        else
+          ...data.recentUsers.map((u) => _RecentUserTile(user: u)),
         SizedBox(height: 24.h),
-        _GivingReceivingTabs(
-          tabController: _tabController,
-          giving: data.myGiving,
-          receiving: data.myReceiving,
-          onCardTap: (id) =>
-              context.pushRoute(ContributionDetailRoute(contributionId: id)),
-        ),
+        _SectionTitle(LocaleKeys.recent_items.tr()),
+        SizedBox(height: 8.h),
+        if (data.recentItems.isEmpty)
+          _Empty(message: LocaleKeys.no_data.tr())
+        else
+          ...data.recentItems.map((it) => _RecentItemTile(item: it)),
       ],
     );
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({required this.name});
-  final String name;
+class _Header extends ConsumerWidget {
+  const _Header();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(sessionStateProvider);
+    final name = session?.user.name ?? '';
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -186,190 +167,48 @@ class _NotificationsBell extends ConsumerWidget {
   }
 }
 
-class _RankingHero extends StatelessWidget {
-  const _RankingHero({required this.data});
-  final DashboardData data;
-
-  Color _tierColor(String? tier, BuildContext context) {
-    switch (tier) {
-      case 'gold':
-        return const Color(0xFFFFD700);
-      case 'silver':
-        return const Color(0xFFC0C0C0);
-      case 'bronze':
-        return const Color(0xFFCD7F32);
-      default:
-        return context.colors.primary500;
-    }
-  }
+class _TotalsGrid extends StatelessWidget {
+  const _TotalsGrid({required this.totals});
+  final DashboardTotals totals;
 
   @override
   Widget build(BuildContext context) {
-    final color = _tierColor(data.ranking.tier, context);
-    final localeCode = contextLocaleCode();
-    final paid = num.tryParse(data.user.totalVerifiedContribution ?? '0') ?? 0;
-    final paidLabel = formatSar(paid, localeCode: localeCode);
-    final isUnranked = data.ranking.tier == 'none';
-    return Container(
-      padding: EdgeInsetsDirectional.symmetric(
-        horizontal: context.spaces.spacing400,
-        vertical: context.spaces.spacing300,
+    final cards = <_TotalCard>[
+      _TotalCard(
+        label: LocaleKeys.users_total.tr(),
+        value: '${totals.usersTotal}',
+        color: context.colors.primary500,
       ),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [
-            context.colors.primary500,
-            context.colors.primary700,
-          ],
-        ),
-        borderRadius: BorderRadius.all(context.corners.lg),
-        boxShadow: [
-          BoxShadow(
-            color: context.colors.primary500.withAlpha(60),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
+      _TotalCard(
+        label: LocaleKeys.users_today.tr(),
+        value: '${totals.usersToday}',
+        color: context.colors.green600,
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          RankingBadge(tier: data.ranking.tier, size: 60, showLabel: false),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TextWidget(
-                  isUnranked
-                      ? LocaleKeys.no_tier_yet.tr()
-                      : LocaleKeys.your_ranking.tr(),
-                  style: context.textStyles.bodySmRegular12.copyWith(
-                    color: Colors.white.withAlpha(200),
-                  ),
-                ),
-                SizedBox(height: 2.h),
-                TextWidget(
-                  isUnranked
-                      ? LocaleKeys.start_giving.tr()
-                      : data.ranking.tier.toUpperCase(),
-                  style: context.textStyles.displayLgMedium18.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                SizedBox(height: 10.h),
-                RankingProgressBar(
-                  percent: data.ranking.progressPercent,
-                  color: color,
-                ),
-                SizedBox(height: 6.h),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    TextWidget(
-                      '${LocaleKeys.you_gave.tr()}: $paidLabel',
-                      style: context.textStyles.bodySmRegular12.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    if (data.ranking.amountToNext != null &&
-                        data.ranking.nextTier != null)
-                      Flexible(
-                        child: TextWidget(
-                          '${LocaleKeys.to_next.tr()}: ${formatSar(data.ranking.amountToNext, localeCode: localeCode)}',
-                          style: context.textStyles.bodySmRegular12.copyWith(
-                            color: Colors.white.withAlpha(220),
-                          ),
-                          textAlign: TextAlign.end,
-                        ),
-                      ),
-                  ],
-                ),
-                SizedBox(height: 6.h),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.favorite_rounded,
-                      size: 14.h,
-                      color: Colors.white.withAlpha(220),
-                    ),
-                    SizedBox(width: 6.w),
-                    Expanded(
-                      child: TextWidget(
-                        _appreciation(data.ranking.tier),
-                        style: context.textStyles.bodySmRegular12.copyWith(
-                          color: Colors.white.withAlpha(220),
-                          fontStyle: FontStyle.italic,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
+      _TotalCard(
+        label: LocaleKeys.users_week.tr(),
+        value: '${totals.usersWeek}',
+        color: context.colors.yellow700,
       ),
-    );
-  }
-
-  String _appreciation(String tier) {
-    switch (tier) {
-      case 'gold':
-        return LocaleKeys.appreciation_gold.tr();
-      case 'silver':
-        return LocaleKeys.appreciation_silver.tr();
-      case 'bronze':
-        return LocaleKeys.appreciation_bronze.tr();
-      default:
-        return LocaleKeys.appreciation_none.tr();
-    }
-  }
-}
-
-class _StatsRow extends StatelessWidget {
-  const _StatsRow({required this.stats, required this.localeCode});
-  final DashboardStats stats;
-  final String localeCode;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _StatCard(
-            label: LocaleKeys.total_given.tr(),
-            value: formatSar(stats.totalGiven, localeCode: localeCode),
-            color: context.colors.primary500,
-          ),
-        ),
-        SizedBox(width: 8.h),
-        Expanded(
-          child: _StatCard(
-            label: LocaleKeys.total_received.tr(),
-            value: formatSar(stats.totalReceivedVerified, localeCode: localeCode),
-            color: context.colors.green600,
-          ),
-        ),
-        SizedBox(width: 8.h),
-        Expanded(
-          child: _StatCard(
-            label: LocaleKeys.pending_acks.tr(),
-            value: '${stats.pendingAcknowledgments}',
-            color: context.colors.yellow700,
-          ),
-        ),
-      ],
+      _TotalCard(
+        label: LocaleKeys.items_total.tr(),
+        value: '${totals.itemsTotal}',
+        color: context.colors.red600,
+      ),
+    ];
+    return GridView.count(
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 12,
+      crossAxisSpacing: 12,
+      childAspectRatio: 1.7,
+      children: cards,
     );
   }
 }
 
-class _StatCard extends StatelessWidget {
-  const _StatCard({
+class _TotalCard extends StatelessWidget {
+  const _TotalCard({
     required this.label,
     required this.value,
     required this.color,
@@ -412,7 +251,7 @@ class _StatCard extends StatelessWidget {
           SizedBox(height: 4.h),
           TextWidget(
             value,
-            style: context.textStyles.bodyMdMedium14.copyWith(
+            style: context.textStyles.displayLgMedium18.copyWith(
               color: context.colors.grey900,
             ),
           ),
@@ -422,98 +261,178 @@ class _StatCard extends StatelessWidget {
   }
 }
 
-class _GivingReceivingTabs extends StatelessWidget {
-  const _GivingReceivingTabs({
-    required this.tabController,
-    required this.giving,
-    required this.receiving,
-    required this.onCardTap,
-  });
-
-  final TabController tabController;
-  final List<ContributionSummary> giving;
-  final List<ContributionSummary> receiving;
-  final void Function(int) onCardTap;
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.title);
+  final String title;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        TabBar(
-          controller: tabController,
-          labelColor: context.colors.primary600,
-          unselectedLabelColor: context.colors.grey600,
-          indicatorColor: context.colors.primary600,
-          tabs: [
-            Tab(text: LocaleKeys.my_giving.tr()),
-            Tab(text: LocaleKeys.my_receiving.tr()),
-          ],
-        ),
-        SizedBox(height: 12.h),
-        SizedBox(
-          height: 320.h,
-          child: TabBarView(
-            controller: tabController,
+    return TextWidget(
+      title,
+      style: context.textStyles.displayLgMedium18.copyWith(
+        color: context.colors.grey900,
+      ),
+    );
+  }
+}
+
+class _RecentUserTile extends StatelessWidget {
+  const _RecentUserTile({required this.user});
+  final DashboardRecentUser user;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: EdgeInsets.symmetric(vertical: 4.h),
+      padding: EdgeInsetsDirectional.all(context.spaces.spacing300),
+      decoration: BoxDecoration(
+        color: context.colors.white,
+        borderRadius: BorderRadius.all(context.corners.lg),
+        border: Border.all(color: context.colors.grey100),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            backgroundColor: context.colors.primary500.withAlpha(40),
+            child: Text(
+              user.name.isNotEmpty ? user.name[0].toUpperCase() : '?',
+              style: TextStyle(color: context.colors.primary600),
+            ),
+          ),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextWidget(
+                  user.name,
+                  style: context.textStyles.bodyMdMedium14,
+                ),
+                SizedBox(height: 2.h),
+                TextWidget(
+                  user.email,
+                  style: context.textStyles.bodySmRegular12.copyWith(
+                    color: context.colors.grey700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RecentItemTile extends StatelessWidget {
+  const _RecentItemTile({required this.item});
+  final DashboardRecentItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: context.colors.white,
+      borderRadius: BorderRadius.all(context.corners.lg),
+      child: InkWell(
+        borderRadius: BorderRadius.all(context.corners.lg),
+        onTap: () =>
+            context.pushRoute(ItemDetailRoute(itemId: item.id)),
+        child: Container(
+          margin: EdgeInsets.symmetric(vertical: 4.h),
+          padding: EdgeInsetsDirectional.all(context.spaces.spacing300),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.all(context.corners.lg),
+            border: Border.all(color: context.colors.grey100),
+          ),
+          child: Row(
             children: [
-              _StaggeredList(items: giving, onTap: onCardTap),
-              _StaggeredList(items: receiving, onTap: onCardTap),
+              Icon(Icons.label_outline,
+                  color: context.colors.grey700, size: 22.h),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: TextWidget(
+                  item.name,
+                  style: context.textStyles.bodyMdMedium14,
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded,
+                  color: context.colors.grey500, size: 18.h),
             ],
           ),
         ),
-      ],
+      ),
     );
   }
 }
 
-class _StaggeredList extends StatelessWidget {
-  const _StaggeredList({required this.items, required this.onTap});
-  final List<ContributionSummary> items;
-  final void Function(int) onTap;
+class _BrowseItemsCard extends StatelessWidget {
+  const _BrowseItemsCard();
 
   @override
   Widget build(BuildContext context) {
-    if (items.isEmpty) {
-      return _EmptyState(message: LocaleKeys.no_data.tr());
-    }
-    return ListView.separated(
-      padding: EdgeInsets.zero,
-      itemCount: items.length,
-      separatorBuilder: (_, __) => SizedBox(height: 8.h),
-      itemBuilder: (context, index) {
-        return TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: 1),
-          duration: Duration(milliseconds: 350 + (index * 60)),
-          curve: Curves.easeOutCubic,
-          builder: (context, value, child) {
-            return Opacity(
-              opacity: value,
-              child: Transform.translate(
-                offset: Offset(0, (1 - value) * 24),
-                child: child,
-              ),
-            );
-          },
-          child: ContributionCard(
-            item: items[index],
-            onTap: () => onTap(items[index].id),
+    return Material(
+      color: context.colors.white,
+      borderRadius: BorderRadius.all(context.corners.lg),
+      child: InkWell(
+        borderRadius: BorderRadius.all(context.corners.lg),
+        onTap: () => context.pushRoute(const ItemsListRoute()),
+        child: Container(
+          padding: EdgeInsetsDirectional.all(context.spaces.spacing400),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.all(context.corners.lg),
+            border: Border.all(color: context.colors.grey100),
           ),
-        );
-      },
+          child: Row(
+            children: [
+              Container(
+                width: 40.r,
+                height: 40.r,
+                decoration: BoxDecoration(
+                  color: context.colors.primary500.withAlpha(30),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.layers_outlined,
+                  color: context.colors.primary600,
+                  size: 22.h,
+                ),
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: TextWidget(
+                  LocaleKeys.browse_items.tr(),
+                  style: context.textStyles.bodyMdMedium14.copyWith(
+                    color: context.colors.grey900,
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: context.colors.grey500,
+                size: 20.h,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
 
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.message});
+class _Empty extends StatelessWidget {
+  const _Empty({required this.message});
   final String message;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: TextWidget(
-        message,
-        style: context.textStyles.bodyMdRegular14.copyWith(
-          color: context.colors.grey600,
+    return Padding(
+      padding: EdgeInsetsDirectional.symmetric(vertical: 12.h),
+      child: Center(
+        child: TextWidget(
+          message,
+          style: context.textStyles.bodyMdRegular14.copyWith(
+            color: context.colors.grey600,
+          ),
         ),
       ),
     );
@@ -547,43 +466,6 @@ class _ErrorState extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _ActionsFab extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsetsDirectional.all(context.spaces.spacing400),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          Expanded(
-            child: ButtonPrimaryWidget(
-              onPressed: () => context.pushRoute(const QrScanRoute()),
-              label: LocaleKeys.scan_qr.tr(),
-              prefixIcon: Icon(
-                Icons.qr_code_scanner_rounded,
-                color: context.colors.white,
-                size: 20.h,
-              ),
-            ),
-          ),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: ButtonPrimaryWidget(
-              onPressed: () => context.pushRoute(const ContributionCreateRoute()),
-              label: LocaleKeys.new_contribution.tr(),
-              prefixIcon: Icon(
-                Icons.add_circle_outline_rounded,
-                color: context.colors.white,
-                size: 20.h,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

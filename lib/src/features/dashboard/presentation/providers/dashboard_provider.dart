@@ -1,6 +1,6 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:starterkit/src/features/dashboard/data/di/di.dart';
-import 'package:starterkit/src/features/dashboard/data/models/dashboard_data.dart';
+﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:starterkit_mobile/src/features/dashboard/data/di/di.dart';
+import 'package:starterkit_mobile/src/features/dashboard/data/models/dashboard_data.dart';
 
 final dashboardProvider = FutureProvider.autoDispose<DashboardData>((ref) async {
   final repo = ref.watch(dashboardRepositoryProvider);

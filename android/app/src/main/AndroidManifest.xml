@@ -17,6 +17,27 @@
         <action android:name="android.intent.action.MAIN"/>
         <category android:name="android.intent.category.LAUNCHER"/>
       </intent-filter>
+      <!-- App Links — opens the app when a user taps an https link to
+           starterkit.example.com from email/SMS/etc. The matching
+           assetlinks.json must live at:
+             https://starterkit.example.com/.well-known/assetlinks.json
+           Replace `starterkit.example.com` with your real domain. -->
+      <intent-filter android:autoVerify="true">
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="https"
+              android:host="starterkit.example.com"/>
+      </intent-filter>
+      <!-- Custom scheme fallback for cases where universal/app links can't
+           be set up (local dev, deployments without a verified domain).
+           Tap `starterkit://email/verify/...` from a dev email to test. -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="starterkit"/>
+      </intent-filter>
     </activity>
     <meta-data android:name="flutterEmbedding" android:value="2"/>
     <meta-data android:name="com.google.android.geo.API_KEY" android:value="YOUR_ACTUAL_KEY_HERE"/>

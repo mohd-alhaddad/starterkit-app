@@ -1,10 +1,10 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:starterkit/generated/codegen_loader.g.dart';
-import 'package:starterkit/src/core/enums/enums.dart';
-import 'package:starterkit/src/core/network/error/failure.dart';
+import 'package:starterkit_mobile/generated/codegen_loader.g.dart';
+import 'package:starterkit_mobile/src/core/enums/enums.dart';
+import 'package:starterkit_mobile/src/core/network/error/failure.dart';
 
 typedef Lazy<T> = T Function();
 
@@ -94,12 +94,34 @@ sealed class Either<L, R> {
         ? _composeMessage(errorMessage, fieldErrors)
         : errorMessage;
 
+    // 429 — pick up Retry-After so the form can disable submit + show
+    // a countdown until the rate-limit window resets.
+    final retryAfter = statusCode == 429
+        ? _extractRetryAfter(exception.response?.headers.map)
+        : null;
+
     return Failure(
       ResponseStatus.F,
       composedMessage,
       statusCode: statusCode,
       errors: fieldErrors,
+      retryAfterSeconds: retryAfter,
     );
+  }
+
+  /// Reads `Retry-After` header. Per RFC 7231 it can be either a
+  /// non-negative integer (seconds) or an HTTP-date. We handle the integer
+  /// form — the HTTP-date form is rare in API responses and not worth the
+  /// parse complexity here.
+  static int? _extractRetryAfter(Map<String, List<String>>? headers) {
+    if (headers == null) return null;
+    // Header lookups are case-insensitive; Dio normalizes to lowercase keys.
+    final raw = headers['retry-after']?.firstOrNull ??
+        headers['Retry-After']?.firstOrNull;
+    if (raw == null) return null;
+    final asInt = int.tryParse(raw.trim());
+    if (asInt != null && asInt > 0) return asInt;
+    return null;
   }
 
   /// Reads `errors: { field: [msg, ...] }` from the API response.

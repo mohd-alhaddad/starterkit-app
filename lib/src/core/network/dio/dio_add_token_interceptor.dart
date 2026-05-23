@@ -1,13 +1,13 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:starterkit/env/env.dart';
-import 'package:starterkit/src/core/network/dio/api_keys.dart';
-import 'package:starterkit/src/features/auth/data/sources/auth_api.dart';
-import 'package:starterkit/src/features/auth/domain/entities/requests.dart';
-import 'package:starterkit/src/features/auth/presentation/providers/session_state.dart';
+import 'package:starterkit_mobile/env/env.dart';
+import 'package:starterkit_mobile/src/core/network/dio/api_keys.dart';
+import 'package:starterkit_mobile/src/features/auth/data/sources/auth_api.dart';
+import 'package:starterkit_mobile/src/features/auth/domain/entities/requests.dart';
+import 'package:starterkit_mobile/src/features/auth/presentation/providers/session_state.dart';
 
 class AuthTokenInterceptor extends Interceptor {
   AuthTokenInterceptor(this.ref, this.dio);

@@ -1,10 +1,10 @@
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:starterkit/src/core/either/either.dart';
-import 'package:starterkit/src/core/network/error/failure.dart';
-import 'package:starterkit/src/features/auth/data/di/di.dart';
-import 'package:starterkit/src/features/auth/data/models/session.dart';
-import 'package:starterkit/src/features/auth/domain/entities/requests.dart';
-import 'package:starterkit/src/features/auth/presentation/providers/session_state.dart';
+﻿import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:starterkit_mobile/src/core/either/either.dart';
+import 'package:starterkit_mobile/src/core/network/error/failure.dart';
+import 'package:starterkit_mobile/src/features/auth/data/di/di.dart';
+import 'package:starterkit_mobile/src/features/auth/data/models/session.dart';
+import 'package:starterkit_mobile/src/features/auth/domain/entities/requests.dart';
+import 'package:starterkit_mobile/src/features/auth/presentation/providers/session_state.dart';
 
 part 'login_controller.g.dart';
 

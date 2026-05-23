@@ -1,10 +1,10 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:starterkit/src/config/app_route_transitions.dart';
-import 'package:starterkit/src/config/app_router.gr.dart';
-import 'package:starterkit/src/config/auth_guard.dart';
-import 'package:starterkit/src/config/duplicate_guard.dart';
+import 'package:starterkit_mobile/src/config/app_route_transitions.dart';
+import 'package:starterkit_mobile/src/config/app_router.gr.dart';
+import 'package:starterkit_mobile/src/config/auth_guard.dart';
+import 'package:starterkit_mobile/src/config/duplicate_guard.dart';
 
 part 'app_router.g.dart';
 
@@ -35,17 +35,25 @@ final class AppRouter extends RootStackRouter {
           initial: true,
           type: noTransition,
         ),
-        AutoRoute(page: ContributionsTabRoute.page, type: noTransition),
-        AutoRoute(page: AcknowledgmentsTabRoute.page, type: noTransition),
         AutoRoute(page: ProfileTabRoute.page, type: noTransition),
+        AutoRoute(page: SettingsTabRoute.page, type: noTransition),
       ],
     ),
-    AutoRoute(page: ContributionDetailRoute.page),
-    AutoRoute(page: ContributionCreateRoute.page),
-    AutoRoute(page: PaymentCreateRoute.page),
-    AutoRoute(page: PaymentDetailRoute.page),
-    AutoRoute(page: QrScanRoute.page),
     AutoRoute(page: NotificationsRoute.page),
+    AutoRoute(page: ChangePasswordRoute.page),
+    AutoRoute(page: PrivacyPolicyRoute.page),
+    AutoRoute(page: TermsOfServiceRoute.page),
+    // Deep-link targets — see `transformDeepLink` in `app_deep_links.dart`.
+    // Explicit paths so the transformer can build URLs that match by name.
+    AutoRoute(page: ResetPasswordRoute.page, path: '/reset-password'),
+    AutoRoute(page: VerifyEmailRoute.page, path: '/verify-email'),
+
+    // Items — copy this block as the template for new resources. The list
+    // accepts no params; detail/form take an `itemId` arg (null on the form
+    // route = create).
+    AutoRoute(page: ItemsListRoute.page),
+    AutoRoute(page: ItemDetailRoute.page),
+    AutoRoute(page: ItemFormRoute.page),
   ];
 
   @override

@@ -6,64 +6,85 @@ part of 'dashboard_data.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-DashboardStats _$DashboardStatsFromJson(Map<String, dynamic> json) =>
-    DashboardStats(
-      totalGiven: json['total_given'] as String,
-      totalReceivedVerified: json['total_received_verified'] as String,
-      pendingAcknowledgments: (json['pending_acknowledgments'] as num).toInt(),
-      activeGivingCount: (json['active_giving_count'] as num).toInt(),
-      activeReceivingCount: (json['active_receiving_count'] as num).toInt(),
-    );
-
-Map<String, dynamic> _$DashboardStatsToJson(DashboardStats instance) =>
-    <String, dynamic>{
-      'total_given': instance.totalGiven,
-      'total_received_verified': instance.totalReceivedVerified,
-      'pending_acknowledgments': instance.pendingAcknowledgments,
-      'active_giving_count': instance.activeGivingCount,
-      'active_receiving_count': instance.activeReceivingCount,
-    };
-
-DashboardRanking _$DashboardRankingFromJson(Map<String, dynamic> json) =>
-    DashboardRanking(
-      tier: json['tier'] as String,
-      threshold: json['threshold'] as String,
-      progressPercent: (json['progress_percent'] as num).toInt(),
-      nextTier: json['next_tier'] as String?,
-      nextThreshold: json['next_threshold'] as String?,
-      amountToNext: json['amount_to_next'] as String?,
-    );
-
-Map<String, dynamic> _$DashboardRankingToJson(DashboardRanking instance) =>
-    <String, dynamic>{
-      'tier': instance.tier,
-      'threshold': instance.threshold,
-      'next_tier': instance.nextTier,
-      'next_threshold': instance.nextThreshold,
-      'amount_to_next': instance.amountToNext,
-      'progress_percent': instance.progressPercent,
-    };
-
 DashboardData _$DashboardDataFromJson(Map<String, dynamic> json) =>
     DashboardData(
-      user: User.fromJson(json['user'] as Map<String, dynamic>),
-      stats: DashboardStats.fromJson(json['stats'] as Map<String, dynamic>),
-      ranking: DashboardRanking.fromJson(
-        json['ranking'] as Map<String, dynamic>,
-      ),
-      myGiving: (json['my_giving'] as List<dynamic>)
-          .map((e) => ContributionSummary.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      myReceiving: (json['my_receiving'] as List<dynamic>)
-          .map((e) => ContributionSummary.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      // Backend `safeTotals` always returns a map; if it ever drops to null
+      // (older API version, partial migration), fall back to zeros so the
+      // dashboard doesn't blank.
+      totals: json['totals'] is Map<String, dynamic>
+          ? DashboardTotals.fromJson(json['totals'] as Map<String, dynamic>)
+          : const DashboardTotals(
+              usersTotal: 0,
+              usersToday: 0,
+              usersWeek: 0,
+              usersMonth: 0,
+              itemsTotal: 0,
+            ),
+      recentUsers: (json['recent_users'] as List<dynamic>?)
+              ?.whereType<Map<String, dynamic>>()
+              .map(DashboardRecentUser.fromJson)
+              .toList() ??
+          const [],
+      recentItems: (json['recent_items'] as List<dynamic>?)
+              ?.whereType<Map<String, dynamic>>()
+              .map(DashboardRecentItem.fromJson)
+              .toList() ??
+          const [],
     );
 
 Map<String, dynamic> _$DashboardDataToJson(DashboardData instance) =>
     <String, dynamic>{
-      'user': instance.user,
-      'stats': instance.stats,
-      'ranking': instance.ranking,
-      'my_giving': instance.myGiving,
-      'my_receiving': instance.myReceiving,
+      'totals': instance.totals.toJson(),
+      'recent_users': instance.recentUsers.map((e) => e.toJson()).toList(),
+      'recent_items': instance.recentItems.map((e) => e.toJson()).toList(),
+    };
+
+DashboardTotals _$DashboardTotalsFromJson(Map<String, dynamic> json) =>
+    DashboardTotals(
+      usersTotal: (json['users_total'] as num?)?.toInt() ?? 0,
+      usersToday: (json['users_today'] as num?)?.toInt() ?? 0,
+      usersWeek: (json['users_week'] as num?)?.toInt() ?? 0,
+      usersMonth: (json['users_month'] as num?)?.toInt() ?? 0,
+      itemsTotal: (json['items_total'] as num?)?.toInt() ?? 0,
+    );
+
+Map<String, dynamic> _$DashboardTotalsToJson(DashboardTotals instance) =>
+    <String, dynamic>{
+      'users_total': instance.usersTotal,
+      'users_today': instance.usersToday,
+      'users_week': instance.usersWeek,
+      'users_month': instance.usersMonth,
+      'items_total': instance.itemsTotal,
+    };
+
+DashboardRecentUser _$DashboardRecentUserFromJson(Map<String, dynamic> json) =>
+    DashboardRecentUser(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      name: (json['name'] as String?) ?? '',
+      email: (json['email'] as String?) ?? '',
+      createdAt: json['created_at'] as String?,
+    );
+
+Map<String, dynamic> _$DashboardRecentUserToJson(
+        DashboardRecentUser instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'name': instance.name,
+      'email': instance.email,
+      'created_at': instance.createdAt,
+    };
+
+DashboardRecentItem _$DashboardRecentItemFromJson(Map<String, dynamic> json) =>
+    DashboardRecentItem(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      name: (json['name'] as String?) ?? '',
+      createdAt: json['created_at'] as String?,
+    );
+
+Map<String, dynamic> _$DashboardRecentItemToJson(
+        DashboardRecentItem instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'name': instance.name,
+      'created_at': instance.createdAt,
     };

@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:starterkit/app.dart';
-import 'package:starterkit/src/core/extensions/extensions.dart';
+import 'package:starterkit_mobile/app.dart';
+import 'package:starterkit_mobile/src/core/extensions/extensions.dart';
 
 class ScreenUtilInitApp extends StatelessWidget {
   const ScreenUtilInitApp({super.key});

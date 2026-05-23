@@ -1,19 +1,17 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:intl/intl.dart' as intl;
 import 'package:skeletonizer/skeletonizer.dart';
-import 'package:starterkit/generated/codegen_loader.g.dart';
-import 'package:starterkit/src/config/app_router.gr.dart';
-import 'package:starterkit/src/core/extensions/extensions.dart';
-import 'package:starterkit/src/core/utils/currency_format.dart';
-import 'package:starterkit/src/core/widgets/widgets.dart';
-import 'package:starterkit/src/features/notifications/data/models/notification_resource.dart';
-import 'package:starterkit/src/features/notifications/presentation/providers/notifications_providers.dart';
+import 'package:starterkit_mobile/generated/codegen_loader.g.dart';
+import 'package:starterkit_mobile/src/core/extensions/extensions.dart';
+import 'package:starterkit_mobile/src/core/utils/time_ago.dart';
+import 'package:starterkit_mobile/src/core/widgets/widgets.dart';
+import 'package:starterkit_mobile/src/features/notifications/data/models/notification_resource.dart';
+import 'package:starterkit_mobile/src/features/notifications/presentation/providers/notifications_providers.dart';
 
 @RoutePage()
 class NotificationsScreen extends ConsumerWidget {
@@ -138,17 +136,8 @@ class NotificationsScreen extends ConsumerWidget {
         }),
       );
     }
-    final paymentId = _intFromPayload(item.payload['payment_id']);
-    if (paymentId != null && context.mounted) {
-      await context.pushRoute(PaymentDetailRoute(paymentId: paymentId));
-    }
-  }
-
-  static int? _intFromPayload(dynamic v) {
-    if (v is int) return v;
-    if (v is num) return v.toInt();
-    if (v is String) return int.tryParse(v);
-    return null;
+    // No-op tap by default — projects can route by `item.type` here, e.g.:
+    //   if (item.type.startsWith('order.')) pushRoute(OrderDetailRoute(...));
   }
 }
 
@@ -158,85 +147,48 @@ class _NotificationTile extends StatelessWidget {
   final NotificationResource notification;
   final VoidCallback onTap;
 
+  /// Generic notification rendering — the starter kit assumes the API sends
+  /// `payload.title` and `payload.body` strings. If a project wants
+  /// type-specific icons/colors, switch on `notification.type` here.
   Color _iconColor(BuildContext context) {
-    switch (notification.type) {
-      case 'payment.received':
-        return context.colors.green600;
-      case 'payment.verified':
-        return context.colors.primary600;
-      case 'payment.rejected':
-        return context.colors.red600;
-      default:
-        return context.colors.grey600;
+    if (notification.type.endsWith('.error') ||
+        notification.type.endsWith('.rejected')) {
+      return context.colors.red600;
     }
+    if (notification.type.endsWith('.success') ||
+        notification.type.endsWith('.verified')) {
+      return context.colors.green600;
+    }
+    return context.colors.primary600;
   }
 
   IconData _icon() {
-    switch (notification.type) {
-      case 'payment.received':
-        return Icons.call_received_rounded;
-      case 'payment.verified':
-        return Icons.verified_rounded;
-      case 'payment.rejected':
-        return Icons.cancel_rounded;
-      default:
-        return Icons.notifications_rounded;
+    if (notification.type.endsWith('.error') ||
+        notification.type.endsWith('.rejected')) {
+      return Icons.error_outline_rounded;
     }
+    if (notification.type.endsWith('.success') ||
+        notification.type.endsWith('.verified')) {
+      return Icons.check_circle_outline_rounded;
+    }
+    return Icons.notifications_rounded;
   }
 
-  String _subtitleText(BuildContext context) {
-    final localeCode = contextLocaleCode();
-    final title =
-        notification.payload['contribution_title']?.toString() ?? '';
-    final amount = notification.payload['amount']?.toString() ?? '0';
-    final amountFormatted = formatSar(amount, localeCode: localeCode);
-    final payerRaw = notification.payload['payer_name']?.toString();
-    final payer = (payerRaw == null || payerRaw.isEmpty)
-        ? LocaleKeys.anonymous.tr()
-        : payerRaw;
-    switch (notification.type) {
-      case 'payment.received':
-        return LocaleKeys.notif_payment_received.tr(
-          namedArgs: {
-            'payer': payer,
-            'amount': amountFormatted,
-            'title': title,
-          },
-        );
-      case 'payment.verified':
-        return LocaleKeys.notif_payment_verified.tr(
-          namedArgs: {'amount': amountFormatted, 'title': title},
-        );
-      case 'payment.rejected':
-        final reason = notification.payload['reason']?.toString();
-        final base = LocaleKeys.notif_payment_rejected.tr(
-          namedArgs: {'amount': amountFormatted, 'title': title},
-        );
-        if (reason != null && reason.isNotEmpty) {
-          return '$base — $reason';
-        }
-        return base;
-      default:
-        return '';
-    }
-  }
+  String _titleText() =>
+      notification.payload['title']?.toString() ??
+      notification.type;
 
-  String _formatTimestamp() {
-    try {
-      final dt = DateTime.parse(notification.createdAt).toLocal();
-      return intl.DateFormat('y-MM-dd HH:mm').format(dt);
-    } catch (_) {
-      return notification.createdAt;
-    }
-  }
+  String _subtitleText() =>
+      notification.payload['body']?.toString() ??
+      notification.payload['message']?.toString() ??
+      '';
+
+  String _formatTimestamp() => humanizeRelative(notification.createdAt);
 
   @override
   Widget build(BuildContext context) {
     final iconColor = _iconColor(context);
-    final title =
-        notification.payload['contribution_title']?.toString() ?? '';
-    final tierPromoted = notification.payload['tier_promoted'] == true;
-    final newTier = notification.payload['new_tier']?.toString();
+    final title = _titleText();
     return Material(
       color: notification.isUnread
           ? context.colors.primary50
@@ -275,36 +227,13 @@ class _NotificationTile extends StatelessWidget {
                     ),
                     SizedBox(height: 4.h),
                     TextWidget(
-                      _subtitleText(context),
+                      _subtitleText(),
                       style: context.textStyles.bodySmRegular12.copyWith(
                         color: context.colors.grey700,
                       ),
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    if (tierPromoted &&
-                        newTier != null &&
-                        newTier.isNotEmpty) ...[
-                      SizedBox(height: 6.h),
-                      Container(
-                        padding: EdgeInsetsDirectional.symmetric(
-                          horizontal: 8.w,
-                          vertical: 2.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: context.colors.yellow700.withAlpha(40),
-                          borderRadius: BorderRadius.all(context.corners.full),
-                        ),
-                        child: TextWidget(
-                          LocaleKeys.tier_promoted_to.tr(
-                            namedArgs: {'tier': newTier},
-                          ),
-                          style: context.textStyles.bodySmRegular12.copyWith(
-                            color: context.colors.yellow700,
-                          ),
-                        ),
-                      ),
-                    ],
                   ],
                 ),
               ),

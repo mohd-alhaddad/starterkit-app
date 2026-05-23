@@ -1,84 +1,99 @@
 import 'package:json_annotation/json_annotation.dart';
-import 'package:starterkit/src/features/auth/data/models/user.dart';
-import 'package:starterkit/src/features/contributions/data/models/contribution_summary.dart';
 
 part 'dashboard_data.g.dart';
 
-@JsonSerializable()
-class DashboardStats {
-  const DashboardStats({
-    required this.totalGiven,
-    required this.totalReceivedVerified,
-    required this.pendingAcknowledgments,
-    required this.activeGivingCount,
-    required this.activeReceivingCount,
-  });
-
-  factory DashboardStats.fromJson(Map<String, dynamic> json) =>
-      _$DashboardStatsFromJson(json);
-
-  @JsonKey(name: 'total_given')
-  final String totalGiven;
-  @JsonKey(name: 'total_received_verified')
-  final String totalReceivedVerified;
-  @JsonKey(name: 'pending_acknowledgments')
-  final int pendingAcknowledgments;
-  @JsonKey(name: 'active_giving_count')
-  final int activeGivingCount;
-  @JsonKey(name: 'active_receiving_count')
-  final int activeReceivingCount;
-
-  Map<String, dynamic> toJson() => _$DashboardStatsToJson(this);
-}
-
-@JsonSerializable()
-class DashboardRanking {
-  const DashboardRanking({
-    required this.tier,
-    required this.threshold,
-    required this.progressPercent,
-    this.nextTier,
-    this.nextThreshold,
-    this.amountToNext,
-  });
-
-  factory DashboardRanking.fromJson(Map<String, dynamic> json) =>
-      _$DashboardRankingFromJson(json);
-
-  final String tier;
-  final String threshold;
-  @JsonKey(name: 'next_tier')
-  final String? nextTier;
-  @JsonKey(name: 'next_threshold')
-  final String? nextThreshold;
-  @JsonKey(name: 'amount_to_next')
-  final String? amountToNext;
-  @JsonKey(name: 'progress_percent')
-  final int progressPercent;
-
-  Map<String, dynamic> toJson() => _$DashboardRankingToJson(this);
-}
-
+/// Mirrors `App\Http\Controllers\Api\V1\DashboardController::summary()`.
+///
+/// Generic shape used by the starter kit:
+///   - `totals`: a map of key → int counters
+///   - `recent_users`: latest 5 user signups
+///   - `recent_items`: latest 5 items (replace with your own resource list)
+///
+/// Add your own sections as fields here AND as `safe*` methods on
+/// DashboardController so a partial failure can't blank the whole dashboard.
 @JsonSerializable()
 class DashboardData {
   const DashboardData({
-    required this.user,
-    required this.stats,
-    required this.ranking,
-    required this.myGiving,
-    required this.myReceiving,
+    required this.totals,
+    required this.recentUsers,
+    required this.recentItems,
   });
 
   factory DashboardData.fromJson(Map<String, dynamic> json) =>
       _$DashboardDataFromJson(json);
 
-  final User user;
-  final DashboardStats stats;
-  final DashboardRanking ranking;
-  @JsonKey(name: 'my_giving')
-  final List<ContributionSummary> myGiving;
-  @JsonKey(name: 'my_receiving')
-  final List<ContributionSummary> myReceiving;
+  final DashboardTotals totals;
+  @JsonKey(name: 'recent_users')
+  final List<DashboardRecentUser> recentUsers;
+  @JsonKey(name: 'recent_items')
+  final List<DashboardRecentItem> recentItems;
 
   Map<String, dynamic> toJson() => _$DashboardDataToJson(this);
+}
+
+@JsonSerializable()
+class DashboardTotals {
+  const DashboardTotals({
+    required this.usersTotal,
+    required this.usersToday,
+    required this.usersWeek,
+    required this.usersMonth,
+    required this.itemsTotal,
+  });
+
+  factory DashboardTotals.fromJson(Map<String, dynamic> json) =>
+      _$DashboardTotalsFromJson(json);
+
+  @JsonKey(name: 'users_total')
+  final int usersTotal;
+  @JsonKey(name: 'users_today')
+  final int usersToday;
+  @JsonKey(name: 'users_week')
+  final int usersWeek;
+  @JsonKey(name: 'users_month')
+  final int usersMonth;
+  @JsonKey(name: 'items_total')
+  final int itemsTotal;
+
+  Map<String, dynamic> toJson() => _$DashboardTotalsToJson(this);
+}
+
+@JsonSerializable()
+class DashboardRecentUser {
+  const DashboardRecentUser({
+    required this.id,
+    required this.name,
+    required this.email,
+    this.createdAt,
+  });
+
+  factory DashboardRecentUser.fromJson(Map<String, dynamic> json) =>
+      _$DashboardRecentUserFromJson(json);
+
+  final int id;
+  final String name;
+  final String email;
+  @JsonKey(name: 'created_at')
+  final String? createdAt;
+
+  Map<String, dynamic> toJson() => _$DashboardRecentUserToJson(this);
+}
+
+@JsonSerializable()
+class DashboardRecentItem {
+  const DashboardRecentItem({
+    required this.id,
+    required this.name,
+    this.createdAt,
+  });
+
+  factory DashboardRecentItem.fromJson(Map<String, dynamic> json) =>
+      _$DashboardRecentItemFromJson(json);
+
+  final int id;
+  final String name;
+  @JsonKey(name: 'created_at')
+  final String? createdAt;
+
+  Map<String, dynamic> toJson() => _$DashboardRecentItemToJson(this);
 }

@@ -1,4 +1,4 @@
-import 'dart:io';
+﻿import 'dart:io';
 import 'dart:math';
 
 import 'package:auto_route/auto_route.dart';
@@ -7,11 +7,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart' as intl;
-import 'package:starterkit/env/env.dart';
-import 'package:starterkit/generated/codegen_loader.g.dart';
-import 'package:starterkit/src/config/themes/app_design_system.dart';
-import 'package:starterkit/src/config/themes/app_theme.dart';
-import 'package:starterkit/src/core/enums/enums.dart';
+import 'package:starterkit_mobile/env/env.dart';
+import 'package:starterkit_mobile/generated/codegen_loader.g.dart';
+import 'package:starterkit_mobile/src/config/themes/app_design_system.dart';
+import 'package:starterkit_mobile/src/config/themes/app_theme.dart';
+import 'package:starterkit_mobile/src/core/enums/enums.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'context_extensions.dart';

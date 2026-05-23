@@ -3,17 +3,16 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:starterkit/generated/codegen_loader.g.dart';
-import 'package:starterkit/src/config/app_router.gr.dart';
-import 'package:starterkit/src/core/extensions/extensions.dart';
-import 'package:starterkit/src/core/providers/language_state.dart';
-import 'package:starterkit/src/core/utils/currency_format.dart';
-import 'package:starterkit/src/core/widgets/widgets.dart';
-import 'package:starterkit/src/features/auth/data/models/user.dart';
-import 'package:starterkit/src/features/auth/domain/entities/requests.dart';
-import 'package:starterkit/src/features/auth/presentation/providers/session_state.dart';
-import 'package:starterkit/src/features/dashboard/presentation/widgets/ranking_badge.dart';
-import 'package:starterkit/src/features/profile/presentation/providers/profile_provider.dart';
+import 'package:starterkit_mobile/generated/codegen_loader.g.dart';
+import 'dart:io';
+
+import 'package:image_picker/image_picker.dart';
+import 'package:starterkit_mobile/src/core/extensions/extensions.dart';
+import 'package:starterkit_mobile/src/core/models/form_errors.dart';
+import 'package:starterkit_mobile/src/core/widgets/widgets.dart';
+import 'package:starterkit_mobile/src/features/auth/data/models/user.dart';
+import 'package:starterkit_mobile/src/features/auth/domain/entities/requests.dart';
+import 'package:starterkit_mobile/src/features/profile/presentation/providers/profile_provider.dart';
 
 @RoutePage()
 class ProfileTabScreen extends ConsumerWidget {
@@ -26,12 +25,10 @@ class ProfileTabScreen extends ConsumerWidget {
       child: RefreshIndicator(
         onRefresh: () => ref.read(profileControllerProvider.notifier).refresh(),
         child: asyncUser.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const DetailSkeleton(),
           error: (e, _) => Center(child: Text(e.toString())),
           data: (user) {
-            if (user == null) {
-              return const SizedBox.shrink();
-            }
+            if (user == null) return const SizedBox.shrink();
             return _Content(user: user, ref: ref);
           },
         ),
@@ -40,18 +37,140 @@ class ProfileTabScreen extends ConsumerWidget {
   }
 }
 
-class _Content extends StatelessWidget {
+class _Content extends StatefulWidget {
   const _Content({required this.user, required this.ref});
   final User user;
   final WidgetRef ref;
 
   @override
+  State<_Content> createState() => _ContentState();
+}
+
+class _ContentState extends State<_Content> {
+  late final _name = TextEditingController(text: widget.user.name);
+  late final _phone = TextEditingController(text: widget.user.phone ?? '');
+  final _picker = ImagePicker();
+  bool _saving = false;
+  bool _uploadingAvatar = false;
+  FormErrors _errors = FormErrors.empty;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _phone.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickAndUploadAvatar() async {
+    if (_uploadingAvatar) return;
+    final picked = await _picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1024,
+      maxHeight: 1024,
+      imageQuality: 85,
+    );
+    if (picked == null || !mounted) return;
+
+    setState(() => _uploadingAvatar = true);
+    final failure = await widget.ref
+        .read(profileControllerProvider.notifier)
+        .uploadAvatar(File(picked.path));
+    if (!mounted) return;
+    setState(() => _uploadingAvatar = false);
+
+    if (failure == null) {
+      showSuccessSnack(context, LocaleKeys.profile_updated.tr());
+    } else {
+      showErrorSnack(context, failure.errorMsg);
+    }
+  }
+
+  Future<void> _save() async {
+    setState(() {
+      _saving = true;
+      _errors = FormErrors.empty;
+    });
+    final failure = await widget.ref
+        .read(profileControllerProvider.notifier)
+        .updateMe(
+          UpdateMeRequest(
+            name: _name.text.trim().isEmpty ? null : _name.text.trim(),
+            phone: _phone.text.trim().isEmpty ? null : _phone.text.trim(),
+          ),
+        );
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (failure == null) {
+      showSuccessSnack(context, LocaleKeys.profile_updated.tr());
+    } else {
+      setState(() => _errors = FormErrors.fromFailure(failure));
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final localeCode = contextLocaleCode();
+    final user = widget.user;
     return ListView(
       padding: EdgeInsetsDirectional.all(context.spaces.spacing400),
       children: [
-        Center(child: RankingBadge(tier: user.rankingTier, size: 100)),
+        Center(
+          child: GestureDetector(
+            onTap: _pickAndUploadAvatar,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                CircleAvatar(
+                  radius: 48,
+                  backgroundColor: context.colors.primary500.withAlpha(40),
+                  backgroundImage: user.avatarUrl != null
+                      ? CachedNetworkImageProvider(user.avatarUrl!)
+                      : null,
+                  child: user.avatarUrl == null
+                      ? Text(
+                          user.name.isNotEmpty
+                              ? user.name[0].toUpperCase()
+                              : '?',
+                          style: TextStyle(
+                            color: context.colors.primary600,
+                            fontSize: 36.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        )
+                      : null,
+                ),
+                PositionedDirectional(
+                  bottom: -2,
+                  end: -2,
+                  child: Container(
+                    padding: EdgeInsets.all(6.r),
+                    decoration: BoxDecoration(
+                      color: context.colors.primary600,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: context.colors.white,
+                        width: 2,
+                      ),
+                    ),
+                    child: _uploadingAvatar
+                        ? SizedBox(
+                            width: 14.r,
+                            height: 14.r,
+                            child: const CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Icon(
+                            Icons.camera_alt_outlined,
+                            size: 14.r,
+                            color: Colors.white,
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
         SizedBox(height: 12.h),
         Center(
           child: TextWidget(
@@ -70,178 +189,67 @@ class _Content extends StatelessWidget {
               ),
             ),
           ),
-        SizedBox(height: 8.h),
-        Center(child: _EmailVerificationBadge(user: user, ref: ref)),
-        SizedBox(height: 16.h),
-        Container(
-          padding: EdgeInsetsDirectional.all(context.spaces.spacing400),
-          decoration: BoxDecoration(
-            color: context.colors.white,
-            borderRadius: BorderRadius.all(context.corners.lg),
-            border: Border.all(color: context.colors.grey100),
-          ),
-          child: Column(
-            children: [
-              _Row(
-                label: LocaleKeys.total_verified.tr(),
-                value: formatSar(
-                  user.totalVerifiedContribution,
-                  localeCode: localeCode,
+        if (user.role != null) ...[
+          SizedBox(height: 6.h),
+          Center(
+            child: Container(
+              padding: EdgeInsetsDirectional.symmetric(
+                horizontal: 10.w,
+                vertical: 3.h,
+              ),
+              decoration: BoxDecoration(
+                color: context.colors.primary500.withAlpha(30),
+                borderRadius: BorderRadius.all(context.corners.full),
+              ),
+              child: TextWidget(
+                user.role!,
+                style: context.textStyles.bodySmRegular12.copyWith(
+                  color: context.colors.primary700,
                 ),
               ),
-              const Divider(),
-              _Row(
-                label: LocaleKeys.next_tier.tr(),
-                value: user.nextTier ?? '—',
-              ),
-              if (user.amountToNextTier != null) ...[
-                const Divider(),
-                _Row(
-                  label: LocaleKeys.amount_to_next.tr(),
-                  value: formatSar(
-                    user.amountToNextTier,
-                    localeCode: localeCode,
-                  ),
-                ),
-              ],
-            ],
+            ),
           ),
-        ),
-        SizedBox(height: 16.h),
+        ],
+        SizedBox(height: 12.h),
+        Center(child: _EmailVerificationBadge(user: user, ref: widget.ref)),
+        SizedBox(height: 24.h),
         TextWidget(
-          LocaleKeys.settings.tr(),
+          LocaleKeys.edit_profile.tr(),
           style: context.textStyles.displayLgMedium18.copyWith(
             color: context.colors.grey900,
           ),
         ),
-        SizedBox(height: 8.h),
-        _LanguageRow(),
-        _PrivacyToggle(
-          icon: Icons.workspace_premium_outlined,
-          label: LocaleKeys.hide_ranking.tr(),
-          value: user.hideRanking ?? false,
-          onChanged: (v) => ref
-              .read(profileControllerProvider.notifier)
-              .updateMe(UpdateMeRequest(hideRanking: v)),
-        ),
-        _PrivacyToggle(
-          icon: Icons.visibility_off_outlined,
-          label: LocaleKeys.hide_payments_on_open.tr(),
-          value: user.hidePaymentsOnOpen ?? false,
-          onChanged: (v) => ref
-              .read(profileControllerProvider.notifier)
-              .updateMe(UpdateMeRequest(hidePaymentsOnOpen: v)),
-        ),
-        _PrivacyToggle(
-          icon: Icons.notifications_active_outlined,
-          label: LocaleKeys.notify_in_app.tr(),
-          value: user.notifyInApp ?? true,
-          onChanged: (v) => ref
-              .read(profileControllerProvider.notifier)
-              .updateMe(UpdateMeRequest(notifyInApp: v)),
-        ),
-        _PrivacyToggle(
-          icon: Icons.mark_email_read_outlined,
-          label: LocaleKeys.notify_external.tr(),
-          value: user.notifyExternal ?? true,
-          onChanged: (v) => ref
-              .read(profileControllerProvider.notifier)
-              .updateMe(UpdateMeRequest(notifyExternal: v)),
-        ),
-        SizedBox(height: 16.h),
-        ButtonBorderedWidget(
-          onPressed: () => _logout(context),
-          label: LocaleKeys.logout.tr(),
+        SizedBox(height: 12.h),
+        ApiErrorBanner(errors: _errors),
+        TextFieldWidget(
+          controller: _name,
+          labelText: LocaleKeys.name.tr(),
           prefixIcon: Icon(
-            Icons.logout_rounded,
-            color: context.colors.primary500,
+            Icons.person_outline_rounded,
+            color: context.colors.grey700,
             size: 20.h,
           ),
         ),
-      ],
-    );
-  }
-
-  Future<void> _logout(BuildContext context) async {
-    final confirmed = await ConfirmModal.show(
-      context,
-      title: LocaleKeys.logout.tr(),
-      subTitle: LocaleKeys.confirm_logout.tr(),
-    );
-    if (confirmed == true && context.mounted) {
-      await ref.read(sessionStateProvider.notifier).logout();
-      if (context.mounted) {
-        context.replaceAllX([const AuthLoginRoute()]);
-      }
-    }
-  }
-}
-
-class _Row extends StatelessWidget {
-  const _Row({required this.label, required this.value});
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsetsDirectional.symmetric(vertical: 6),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          TextWidget(
-            label,
-            style: context.textStyles.bodyMdRegular14.copyWith(
-              color: context.colors.grey700,
-            ),
+        FieldErrorText(name: 'name', errors: _errors),
+        SizedBox(height: 12.h),
+        TextFieldWidget(
+          controller: _phone,
+          labelText: LocaleKeys.phone.tr(),
+          keyboardType: TextInputType.phone,
+          prefixIcon: Icon(
+            Icons.phone_outlined,
+            color: context.colors.grey700,
+            size: 20.h,
           ),
-          TextWidget(value, style: context.textStyles.bodyMdMedium14),
-        ],
-      ),
-    );
-  }
-}
-
-class _LanguageRow extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final lang = ref.watch(languageStateProvider);
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: const Icon(Icons.language),
-      title: Text(LocaleKeys.language.tr()),
-      trailing: TextButton(
-        onPressed: () =>
-            ref.read(languageStateProvider.notifier).switchLanguage(),
-        child: Text(lang == 'ar' ? 'English' : 'العربية'),
-      ),
-    );
-  }
-}
-
-class _PrivacyToggle extends StatelessWidget {
-  const _PrivacyToggle({
-    required this.label,
-    required this.value,
-    required this.onChanged,
-    this.icon,
-  });
-
-  final String label;
-  final bool value;
-  final void Function(bool) onChanged;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return SwitchListTile.adaptive(
-      contentPadding: EdgeInsets.zero,
-      title: Text(label),
-      value: value,
-      onChanged: onChanged,
-      secondary: icon == null
-          ? null
-          : Icon(icon, color: context.colors.grey700, size: 22.h),
+        ),
+        FieldErrorText(name: 'phone', errors: _errors),
+        SizedBox(height: 20.h),
+        ButtonPrimaryWidget(
+          onPressed: _saving ? null : _save,
+          isLoading: _saving,
+          label: LocaleKeys.save.tr(),
+        ),
+      ],
     );
   }
 }
@@ -274,10 +282,7 @@ class _EmailVerificationBadgeState extends State<_EmailVerificationBadge> {
     if (!mounted) return;
     setState(() => _resending = false);
     if (ok) {
-      OperationInfoModal.showSuccess(
-        context,
-        subTitle: LocaleKeys.verification_sent.tr(),
-      );
+      showInfoSnack(context, LocaleKeys.verification_sent.tr());
     }
   }
 

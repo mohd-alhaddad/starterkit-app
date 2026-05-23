@@ -6,12 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:skeletonizer/skeletonizer.dart';
-import 'package:starterkit/src/config/app_auto_router_observer.dart';
-import 'package:starterkit/src/config/app_router.dart';
-import 'package:starterkit/src/config/themes/app_design_system.dart';
-import 'package:starterkit/src/config/themes/app_theme.dart';
-import 'package:starterkit/src/core/providers/language_state.dart';
-import 'package:starterkit/src/core/providers/theme_notifier.dart';
+import 'package:starterkit_mobile/src/config/app_auto_router_observer.dart';
+import 'package:starterkit_mobile/src/config/app_deep_links.dart';
+import 'package:starterkit_mobile/src/config/app_router.dart';
+import 'package:starterkit_mobile/src/config/themes/app_design_system.dart';
+import 'package:starterkit_mobile/src/config/themes/app_theme.dart';
+import 'package:starterkit_mobile/src/core/enums/enums.dart';
+import 'package:starterkit_mobile/src/core/providers/language_state.dart';
+import 'package:starterkit_mobile/src/core/providers/theme_notifier.dart';
 
 class App extends ConsumerWidget {
   const App({super.key});
@@ -19,7 +21,17 @@ class App extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appRouter = ref.watch(appRouterProvider);
-    ref.watch(themeProvider);
+    final asyncThemeMode = ref.watch(themeProvider);
+    // Default to light until the persisted choice loads. `themeProvider` is an
+    // AsyncNotifier reading SharedPreferences in build(); first frame is
+    // loading. Treating loading == light avoids a dark-flash for fresh installs.
+    final appThemeMode = asyncThemeMode.maybeWhen(
+      data: (m) => m,
+      orElse: () => AppThemeMode.light,
+    );
+    final themeMode = appThemeMode == AppThemeMode.dark
+        ? ThemeMode.dark
+        : ThemeMode.light;
 
     intl.Intl.defaultLocale = context.locale.languageCode;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -28,15 +40,20 @@ class App extends ConsumerWidget {
           .init(context.locale.languageCode);
     });
 
-    final theme = AppTheme();
+    // Build BOTH theme instances so MaterialApp can swap without rebuilding the
+    // tree, and pick the matching one for AppDesignSystem (the inherited widget
+    // that backs `context.colors`, `context.spaces`, etc.).
+    final lightTheme = AppTheme.light();
+    final darkTheme = AppTheme.dark();
+    final activeTheme = themeMode == ThemeMode.dark ? darkTheme : lightTheme;
 
     return AppDesignSystem(
-      appTheme: theme,
+      appTheme: activeTheme,
       builder: (context) => SkeletonizerConfig(
         data: SkeletonizerConfigData(
           effect: ShimmerEffect(
-            baseColor: const Color(0xFFE6E6E6),
-            highlightColor: const Color(0xFFF4F4F4),
+            baseColor: activeTheme.colors.grey100,
+            highlightColor: activeTheme.colors.grey50,
             duration: const Duration(milliseconds: 1100),
           ),
         ),
@@ -44,8 +61,12 @@ class App extends ConsumerWidget {
           routerConfig: appRouter.config(
             navigatorObservers: () => [AppAutoRouterObserver()],
             rebuildStackOnDeepLink: true,
+            // `transformDeepLink` maps incoming https:// + custom-scheme URLs
+            // to typed route stacks (verify-email, reset-password, etc.).
+            // Keep this dumb — all the URL parsing logic lives in
+            // `app_deep_links.dart` so it can be unit-tested without Flutter.
             deepLinkTransformer: (uri) async {
-              return SynchronousFuture(uri);
+              return SynchronousFuture(transformDeepLink(uri));
             },
           ),
           builder: (context, widget) {
@@ -56,10 +77,11 @@ class App extends ConsumerWidget {
           },
           locale: context.locale,
           debugShowCheckedModeBanner: false,
-          theme: theme.themeData,
+          theme: lightTheme.themeData,
+          darkTheme: darkTheme.themeData,
+          themeMode: themeMode,
           localizationsDelegates: context.localizationDelegates,
           supportedLocales: context.supportedLocales,
-          themeMode: ThemeMode.light,
         ),
       ),
     );

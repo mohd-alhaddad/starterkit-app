@@ -3,11 +3,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:starterkit/gen/assets.gen.dart';
-import 'package:starterkit/generated/codegen_loader.g.dart';
-import 'package:starterkit/src/config/app_router.gr.dart';
-import 'package:starterkit/src/core/extensions/extensions.dart';
-import 'package:starterkit/src/core/widgets/widgets.dart';
+import 'package:starterkit_mobile/gen/assets.gen.dart';
+import 'package:starterkit_mobile/generated/codegen_loader.g.dart';
+import 'package:starterkit_mobile/src/config/app_router.gr.dart';
+import 'package:starterkit_mobile/src/core/extensions/extensions.dart';
+import 'package:starterkit_mobile/src/core/widgets/widgets.dart';
 
 @RoutePage()
 class AppShellScreen extends ConsumerWidget {
@@ -18,13 +18,19 @@ class AppShellScreen extends ConsumerWidget {
     return AutoTabsScaffold(
       routes: const [
         DashboardTabRoute(),
-        ContributionsTabRoute(),
-        AcknowledgmentsTabRoute(),
         ProfileTabRoute(),
+        SettingsTabRoute(),
       ],
-      transitionBuilder: (context, child, animation) => FadeTransition(
-        opacity: animation,
-        child: child,
+      transitionBuilder: (context, child, animation) => Column(
+        children: [
+          // Sits above every tab — `ConnectivityBanner` self-hides when
+          // online so it costs zero visual space until the device actually
+          // drops offline.
+          const ConnectivityBanner(),
+          Expanded(
+            child: FadeTransition(opacity: animation, child: child),
+          ),
+        ],
       ),
       bottomNavigationBuilder: (_, tabsRouter) {
         return _AppShellBottomBar(
@@ -50,16 +56,12 @@ class _AppShellBottomBar extends StatelessWidget {
         label: LocaleKeys.tab_dashboard.tr(),
       ),
       _NavItem(
-        icon: Assets.icons.layoutGrid.path,
-        label: LocaleKeys.tab_contributions.tr(),
-      ),
-      _NavItem(
-        icon: Assets.icons.checkmarkCircle01.path,
-        label: LocaleKeys.tab_acknowledgments.tr(),
-      ),
-      _NavItem(
         icon: Assets.icons.userAccount.path,
         label: LocaleKeys.tab_profile.tr(),
+      ),
+      _NavItem(
+        icon: Assets.icons.settings02.path,
+        label: LocaleKeys.tab_settings.tr(),
       ),
     ];
     return Container(

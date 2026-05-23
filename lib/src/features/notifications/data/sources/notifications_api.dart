@@ -1,6 +1,6 @@
-import 'package:dio/dio.dart';
+﻿import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
-import 'package:starterkit/src/core/models/api_response.dart';
+import 'package:starterkit_mobile/src/core/models/api_response.dart';
 
 part 'notifications_api.g.dart';
 

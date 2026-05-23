@@ -1,8 +1,8 @@
-import 'package:starterkit/src/core/either/either.dart';
-import 'package:starterkit/src/core/models/paginated_data.dart';
-import 'package:starterkit/src/core/network/error/failure.dart';
-import 'package:starterkit/src/features/notifications/data/models/notification_resource.dart';
-import 'package:starterkit/src/features/notifications/data/sources/notifications_api.dart';
+﻿import 'package:starterkit_mobile/src/core/either/either.dart';
+import 'package:starterkit_mobile/src/core/models/paginated_data.dart';
+import 'package:starterkit_mobile/src/core/network/error/failure.dart';
+import 'package:starterkit_mobile/src/features/notifications/data/models/notification_resource.dart';
+import 'package:starterkit_mobile/src/features/notifications/data/sources/notifications_api.dart';
 
 class NotificationsRepository {
   NotificationsRepository(this._api);

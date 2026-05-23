@@ -62,5 +62,20 @@
       <string>mailto</string>
       <string>tel</string>
     </array>
+    <!-- Custom-scheme deep links — `starterkit://…` opens the app. Used as
+         a fallback for environments without a verified associated domain
+         (local dev, internal builds). Production prefers universal links
+         via the Runner.entitlements associated-domains entry. -->
+    <key>CFBundleURLTypes</key>
+    <array>
+      <dict>
+        <key>CFBundleURLName</key>
+        <string>com.starterkit.mobile.deeplink</string>
+        <key>CFBundleURLSchemes</key>
+        <array>
+          <string>starterkit</string>
+        </array>
+      </dict>
+    </array>
   </dict>
 </plist>

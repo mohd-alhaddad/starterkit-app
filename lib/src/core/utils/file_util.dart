@@ -1,4 +1,4 @@
-import 'package:starterkit/src/core/enums/enums.dart';
+﻿import 'package:starterkit_mobile/src/core/enums/enums.dart';
 import 'package:path/path.dart' as p;
 
 abstract class FileUtil {

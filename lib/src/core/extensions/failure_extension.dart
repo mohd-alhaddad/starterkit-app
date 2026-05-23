@@ -1,6 +1,6 @@
-import 'package:easy_localization/easy_localization.dart';
-import 'package:starterkit/generated/codegen_loader.g.dart';
-import 'package:starterkit/src/core/network/error/failure.dart';
+﻿import 'package:easy_localization/easy_localization.dart';
+import 'package:starterkit_mobile/generated/codegen_loader.g.dart';
+import 'package:starterkit_mobile/src/core/network/error/failure.dart';
 
 extension FailureExtension on Object {
 

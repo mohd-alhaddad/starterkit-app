@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
-import 'package:starterkit/src/core/models/api_response.dart';
-import 'package:starterkit/src/features/dashboard/data/models/dashboard_data.dart';
+import 'package:starterkit_mobile/src/core/models/api_response.dart';
+import 'package:starterkit_mobile/src/features/dashboard/data/models/dashboard_data.dart';
 
 part 'dashboard_api.g.dart';
 
@@ -9,6 +9,7 @@ part 'dashboard_api.g.dart';
 abstract class DashboardApi {
   factory DashboardApi(Dio dio, {String baseUrl}) = _DashboardApi;
 
-  @GET('me/dashboard')
-  Future<ApiResponse<DashboardData>> getDashboard();
+  /// GET /v1/dashboard/summary — see DashboardController::summary().
+  @GET('dashboard/summary')
+  Future<ApiResponse<DashboardData>> getSummary();
 }

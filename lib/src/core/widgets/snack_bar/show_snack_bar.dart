@@ -1,56 +1,73 @@
 part of '../widgets.dart';
 
-enum SnackBarPosition { top, bottom }
+/// Non-blocking confirmation toast. Use for routine success/info that the
+/// user doesn't need to dismiss — saved a form, copied to clipboard, etc.
+/// For destructive confirmations or errors that need attention, keep using
+/// `OperationInfoModal.showError` / `ConfirmModal.show`.
+///
+///   showSuccessSnack(context, LocaleKeys.profile_updated.tr());
+///   showInfoSnack(context, LocaleKeys.verification_sent.tr());
+///   showErrorSnack(context, message); // for inline-not-applicable failures
+void showSuccessSnack(BuildContext context, String message) =>
+    _showSnack(context, message, _SnackKind.success);
 
-// void showSnackBarApp(
-//   BuildContext context, {
-//   required WidgetBuilder builder,
-//   SnackBarPosition position = SnackBarPosition.top,
-//   int seconds = 5,
-// }) {
-//   final overlay = Overlay.of(context);
-//   late OverlayEntry overlayEntry;
-//
-//   overlayEntry = OverlayEntry(
-//     builder: (context) => Positioned(
-//       top: position == SnackBarPosition.top
-//           ? context.statusTopHeight + context.spaces.spacing400
-//           : null,
-//       bottom: position == SnackBarPosition.bottom
-//           ? context.statusBottomHeight
-//           : null,
-//       left: context.spaces.spacing400,
-//       right: context.spaces.spacing400,
-//       child: Material(
-//         color: Colors.transparent,
-//         child: Dismissible(
-//           key: UniqueKey(),
-//           onDismissed: (_) => overlayEntry.remove(),
-//           child: builder(context),
-//         ),
-//       ),
-//     ),
-//   );
-//
-//   overlay.insert(overlayEntry);
-//
-//   Future.delayed(Duration(seconds: seconds), () {
-//     if (overlayEntry.mounted) {
-//       overlayEntry.remove();
-//     }
-//   });
-// }
-//
-// void showErrorSnackBar(BuildContext context, String message) {
-//   showSnackBarApp(
-//     context,
-//     builder: (_) => SnackBarErrorMessageWidget(message: message),
-//   );
-// }
-//
-// void showSuccessSnackBar(BuildContext context, String message) {
-//   showSnackBarApp(
-//     context,
-//     builder: (_) => SnackBarSuccessMessageWidget(message: message),
-//   );
-// }
+void showInfoSnack(BuildContext context, String message) =>
+    _showSnack(context, message, _SnackKind.info);
+
+void showErrorSnack(BuildContext context, String message) =>
+    _showSnack(context, message, _SnackKind.error);
+
+enum _SnackKind { success, info, error }
+
+void _showSnack(BuildContext context, String message, _SnackKind kind) {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  if (messenger == null) return;
+  // Clear any in-flight snackbar so consecutive saves don't queue up four
+  // identical toasts.
+  messenger.hideCurrentSnackBar();
+  messenger.showSnackBar(
+    SnackBar(
+      content: Row(
+        children: [
+          Icon(_iconFor(kind), color: Colors.white, size: 20.h),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+      backgroundColor: _colorFor(context, kind),
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(context.corners.lg),
+      ),
+      margin: EdgeInsetsDirectional.all(12.w),
+      duration: const Duration(seconds: 3),
+    ),
+  );
+}
+
+IconData _iconFor(_SnackKind kind) {
+  switch (kind) {
+    case _SnackKind.success:
+      return Icons.check_circle_outline_rounded;
+    case _SnackKind.info:
+      return Icons.info_outline_rounded;
+    case _SnackKind.error:
+      return Icons.error_outline_rounded;
+  }
+}
+
+Color _colorFor(BuildContext context, _SnackKind kind) {
+  switch (kind) {
+    case _SnackKind.success:
+      return context.colors.green600;
+    case _SnackKind.info:
+      return context.colors.primary600;
+    case _SnackKind.error:
+      return context.colors.red600;
+  }
+}

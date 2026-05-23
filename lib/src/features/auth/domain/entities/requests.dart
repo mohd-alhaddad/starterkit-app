@@ -4,10 +4,16 @@ part 'requests.g.dart';
 
 @JsonSerializable(createFactory: false)
 class LoginRequest {
-  LoginRequest({required this.identifier, required this.password});
+  LoginRequest({
+    required this.identifier,
+    required this.password,
+    this.remember = false,
+  });
 
+  /// Email OR phone — matches `AuthController::login()` on the API.
   final String identifier;
   final String password;
+  final bool remember;
 
   Map<String, dynamic> toJson() => _$LoginRequestToJson(this);
 }
@@ -20,6 +26,7 @@ class RegisterRequest {
     required this.password,
     required this.passwordConfirmation,
     this.phone,
+    this.remember = false,
   });
 
   final String name;
@@ -28,6 +35,7 @@ class RegisterRequest {
   final String password;
   @JsonKey(name: 'password_confirmation')
   final String passwordConfirmation;
+  final bool remember;
 
   Map<String, dynamic> toJson() => _$RegisterRequestToJson(this);
 }
@@ -69,27 +77,32 @@ class ResetPasswordRequest {
   Map<String, dynamic> toJson() => _$ResetPasswordRequestToJson(this);
 }
 
+/// PUT /me — only generic profile fields. Add new fields here as your
+/// UserResource grows.
 @JsonSerializable(createFactory: false, includeIfNull: false)
 class UpdateMeRequest {
-  UpdateMeRequest({
-    this.name,
-    this.phone,
-    this.hideRanking,
-    this.hidePaymentsOnOpen,
-    this.notifyInApp,
-    this.notifyExternal,
-  });
+  UpdateMeRequest({this.name, this.phone});
 
   final String? name;
   final String? phone;
-  @JsonKey(name: 'hide_ranking')
-  final bool? hideRanking;
-  @JsonKey(name: 'hide_payments_on_open')
-  final bool? hidePaymentsOnOpen;
-  @JsonKey(name: 'notify_in_app')
-  final bool? notifyInApp;
-  @JsonKey(name: 'notify_external')
-  final bool? notifyExternal;
 
   Map<String, dynamic> toJson() => _$UpdateMeRequestToJson(this);
+}
+
+/// POST /me/password — change own password while logged in.
+@JsonSerializable(createFactory: false)
+class ChangePasswordRequest {
+  ChangePasswordRequest({
+    required this.currentPassword,
+    required this.password,
+    required this.passwordConfirmation,
+  });
+
+  @JsonKey(name: 'current_password')
+  final String currentPassword;
+  final String password;
+  @JsonKey(name: 'password_confirmation')
+  final String passwordConfirmation;
+
+  Map<String, dynamic> toJson() => _$ChangePasswordRequestToJson(this);
 }

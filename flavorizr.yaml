@@ -5,32 +5,32 @@ app:
 flavors:
   development:
     app:
-      name: "[DEV] Olfa"
+      name: "[DEV] StarterKit"
     android:
-      applicationId: "com.starterkit.app.dev"
+      applicationId: "com.starterkit.mobile.dev"
       icon: "assets/images/logo-dev.png"
     ios:
-      bundleId: "com.starterkit.app.dev"
+      bundleId: "com.starterkit.mobile.dev"
       icon: "assets/images/logo-dev.png"
 
   staging:
     app:
-      name: "[STAGING] Olfa"
+      name: "[STAGING] StarterKit"
     android:
-      applicationId: "com.starterkit.app.staging"
+      applicationId: "com.starterkit.mobile.staging"
       icon: "assets/images/logo-staging.png"
     ios:
-      bundleId: "com.starterkit.app.staging"
+      bundleId: "com.starterkit.mobile.staging"
       icon: "assets/images/logo-staging.png"
 
   production:
     app:
-      name: "Olfa"
+      name: "StarterKit"
     android:
-      applicationId: "com.starterkit.app"
+      applicationId: "com.starterkit.mobile"
       icon: "assets/images/logo.png"
     ios:
-      bundleId: "com.starterkit.app"
+      bundleId: "com.starterkit.mobile"
       icon: "assets/images/logo.png"
 
 ide: idea
